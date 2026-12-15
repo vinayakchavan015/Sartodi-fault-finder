@@ -1,0 +1,22 @@
+<resources>
+    <string name="app_name">सरतोडी SLD</string>
+    <string name="substation_title">सरतोडी ३३/११ kV उपकेंद्र (284619)</string>
+    <string name="substation_subtitle">सफाळा उपविभाग, पालघर • 2×5 MVA • 205/204/203/201</string>
+    <string name="nav_sld">SLD आकृती</string>
+    <string name="nav_fault_locator">फॉल्ट शोध</string>
+    <string name="nav_discussion">विचार विनिमय</string>
+    <string name="auth_welcome_title">सरतोडी उपकेंद्र SLD व फॉल्ट शोध प्रणाली</string>
+    <string name="auth_welcome_subtitle">चार ११ kV फिडरचा सानुकूल सिंगल लाईन डायग्राम (SLD) तयार करा, अर्ध-विभाजन पद्धतीने फॉल्ट त्वरित शोधा आणि तांत्रिक विचार विनिमय जतन करा.</string>
+    <string name="auth_sign_in_google">Google ने साइन इन करा</string>
+    <string name="auth_sign_out">साइन आउट</string>
+    <string name="cd_substation_hero">सरतोडी ३३/११ केव्ही उपकेंद्र आकृती</string>
+    <string name="cd_sign_out">खात्यातून बाहेर पडा</string>
+    <string name="cd_edit_feeder">फिडर SLD संपादित करा</string>
+    <string name="cd_add_discussion">नवीन विचार विनिमय नोंद जोडा</string>
+    <string name="cd_delete_item">नोंद हटवा</string>
+    <string name="cd_upvote">प्राधान्य मत द्या</string>
+    <string name="cd_resolve">निराकरण स्थिती बदला</string>
+    <string name="cd_zoom_in">झूम इन</string>
+    <string name="cd_zoom_out">झूम आउट</string>
+    <string name="cd_reset_view">दृश्य पूर्ववत करा</string>
+</resources>

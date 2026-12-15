@@ -1,0 +1,6 @@
+{
+  "name": "सरतोडी SLD",
+  "description": "सरतोडी ३३/११ केव्ही उपकेंद्रातील चार फिडरचा सिंगल लाईन डायग्राम (SLD), फॉल्ट शोध प्रक्रिया व तांत्रिक विचार विनिमय प्रणाली.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

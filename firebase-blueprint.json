@@ -1,0 +1,227 @@
+{
+  "entities": {
+    "FeederConfig": {
+      "title": "FeederConfig",
+      "description": "Configuration and live SLD switching state for one of the four 11 kV feeders at Sartodi 33/11 kV Substation.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "code": {
+          "type": "string",
+          "description": "Short feeder code such as F1, F2, F3, or F4."
+        },
+        "name": {
+          "type": "string",
+          "description": "Editable Marathi or English name of the 11 kV feeder."
+        },
+        "feederType": {
+          "type": "string",
+          "enum": ["GAOTHAN", "AG", "INDUSTRIAL", "EXPRESS"],
+          "description": "Feeder classification."
+        },
+        "conductor": {
+          "type": "string",
+          "description": "Overhead conductor specification such as ACSR Weasel or ACSR Rabbit."
+        },
+        "lengthKm": {
+          "type": "number",
+          "description": "Total line length in kilometers."
+        },
+        "loadAmps": {
+          "type": "integer",
+          "description": "Current feeder load in Amperes."
+        },
+        "vcbClosed": {
+          "type": "boolean",
+          "description": "Substation 11 kV VCB breaker state (true = closed/ON, false = open/tripped)."
+        },
+        "relayFlag": {
+          "type": "string",
+          "enum": ["NORMAL", "OC", "EF", "OC_EF", "INST"],
+          "description": "Substation numerical relay indication."
+        },
+        "faultSectionIndex": {
+          "type": "integer",
+          "description": "Index of active faulted section (-1 when healthy)."
+        },
+        "sections": {
+          "type": "array",
+          "description": "Bounded list (1-6) of line sections separated by AB switches with pole counts, DTC counts, and spur metadata."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written with FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written with FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "code",
+        "name",
+        "feederType",
+        "conductor",
+        "lengthKm",
+        "loadAmps",
+        "vcbClosed",
+        "relayFlag",
+        "faultSectionIndex",
+        "sections",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DiscussionNote": {
+      "title": "DiscussionNote",
+      "description": "Fault-finding strategy discussion note, trouble-spot observation, or SLD proposal for Sartodi Substation feeders.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "feederCode": {
+          "type": "string",
+          "enum": ["ALL", "205", "204", "203", "201", "F1", "F2", "F3", "F4"],
+          "description": "Target Sartodi bay code (205 Saphale, 204 DFCCIL, 203 Navghar, 201 Pargaon) or ALL."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["FAULT_METHOD", "HOTSPOT", "SLD_UPDATE", "FPI_PLAN", "SAFETY"],
+          "description": "Discussion topic category."
+        },
+        "title": {
+          "type": "string",
+          "description": "Concise discussion headline."
+        },
+        "body": {
+          "type": "string",
+          "description": "Detailed engineering observation, fault-finding idea, or action note."
+        },
+        "authorLabel": {
+          "type": "string",
+          "description": "Role label of the contributor such as Operator, Lineman, or JE."
+        },
+        "resolved": {
+          "type": "boolean",
+          "description": "Whether the discussion point or action item has been resolved."
+        },
+        "upvotes": {
+          "type": "integer",
+          "description": "Priority vote count for the suggestion."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written with FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written with FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "feederCode",
+        "category",
+        "title",
+        "body",
+        "authorLabel",
+        "resolved",
+        "upvotes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "FaultLog": {
+      "title": "FaultLog",
+      "description": "Recorded fault isolation log from a feeder trip or Split-Half isolation diagnostic.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "feederCode": {
+          "type": "string",
+          "enum": ["205", "204", "203", "201", "F1", "F2", "F3", "F4"],
+          "description": "Affected Sartodi feeder bay code."
+        },
+        "feederName": {
+          "type": "string",
+          "description": "Display name of the affected feeder."
+        },
+        "relayType": {
+          "type": "string",
+          "enum": ["OC", "EF", "OC_EF", "INST"],
+          "description": "Tripped relay flag."
+        },
+        "isolatedSection": {
+          "type": "string",
+          "description": "Localized faulty section or AB-switch zone."
+        },
+        "faultCause": {
+          "type": "string",
+          "description": "Identified or suspected root cause."
+        },
+        "stepsTaken": {
+          "type": "integer",
+          "description": "Number of AB switch isolation steps executed."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["OPEN", "LOCATED", "RESTORED"],
+          "description": "Fault resolution lifecycle state (RESTORED is terminal)."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional patrol remarks."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written with FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written with FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "feederCode",
+        "feederName",
+        "relayType",
+        "isolatedSection",
+        "faultCause",
+        "stepsTaken",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/feeders/{feederId}": {
+      "schema": { "$ref": "#/entities/FeederConfig" },
+      "description": "User's customized Sartodi 33/11 kV substation 4-feeder SLD topology and live breaker/switch states."
+    },
+    "/users/{userId}/discussions/{noteId}": {
+      "schema": { "$ref": "#/entities/DiscussionNote" },
+      "description": "User's fault-finding discussion notes, trouble spots, and FPI/SLD action items."
+    },
+    "/users/{userId}/faultLogs/{logId}": {
+      "schema": { "$ref": "#/entities/FaultLog" },
+      "description": "Recorded feeder tripping and Split-Half isolation logs."
+    }
+  }
+}
