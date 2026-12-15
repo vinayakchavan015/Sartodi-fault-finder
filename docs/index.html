@@ -1,0 +1,1903 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>सरतोडी ३३/११ kV उपकेंद्र (284619) — SLD व फॉल्ट शोध प्रणाली</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #080E18;
+      --surface: #0F1A2B;
+      --surface-2: #16243B;
+      --border: #243754;
+      --text: #F1F5F9;
+      --muted: #94A3B8;
+      --cyan: #38BDF8;
+      --cyan-bg: rgba(56, 189, 248, 0.14);
+      --amber: #FBBF24;
+      --amber-bg: rgba(251, 191, 36, 0.15);
+      --green: #34D399;
+      --green-bg: rgba(52, 211, 153, 0.14);
+      --red: #F87171;
+      --red-bg: rgba(248, 113, 113, 0.16);
+      --slate: #64748B;
+      --font-sans: 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding-bottom: 84px;
+    }
+
+    .mono { font-family: var(--font-mono); }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(15, 26, 43, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+    }
+    .header-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand h1 { font-size: 1.08rem; font-weight: 700; color: #fff; }
+    .brand p { font-size: 0.78rem; color: var(--muted); }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 14px 14px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: var(--surface);
+      padding: 6px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+    }
+    .tab-btn {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      border-radius: 12px;
+      padding: 10px 8px;
+      font-family: var(--font-sans);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .tab-btn.active {
+      background: var(--cyan-bg);
+      color: var(--cyan);
+      box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.45);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 15px;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .card-title { font-size: 0.98rem; font-weight: 700; color: #fff; }
+    .card-sub { font-size: 0.8rem; color: var(--muted); }
+
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .stat-box {
+      background: var(--surface-2);
+      border-radius: 12px;
+      padding: 10px 12px;
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+    .stat-label { font-size: 0.74rem; color: var(--muted); }
+    .stat-value { font-size: 1.08rem; font-weight: 700; margin: 2px 0; }
+    .stat-sub { font-size: 0.72rem; color: var(--muted); }
+
+    .coupler-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+      cursor: pointer;
+      font-family: var(--font-sans);
+    }
+    .pill-amber { background: var(--amber-bg); color: var(--amber); border-color: rgba(251, 191, 36, 0.35); }
+    .pill-cyan { background: var(--cyan-bg); color: var(--cyan); border-color: rgba(56, 189, 248, 0.45); }
+    .pill-green { background: var(--green-bg); color: var(--green); border-color: rgba(52, 211, 153, 0.4); }
+    .pill-red { background: var(--red-bg); color: var(--red); border-color: rgba(248, 113, 113, 0.45); }
+    .pill-slate { background: rgba(100, 116, 139, 0.2); color: #CBD5E1; border-color: rgba(148, 163, 184, 0.25); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 14px;
+      min-height: 44px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: #0284C7; color: #fff; }
+    .btn-tonal { background: var(--surface-2); color: var(--cyan); border-color: rgba(56, 189, 248, 0.35); }
+    .btn-green { background: #059669; color: #fff; }
+    .btn-red { background: #DC2626; color: #fff; }
+    .btn-outline { background: transparent; color: var(--text); border-color: var(--border); }
+
+    .chip-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .chip {
+      background: var(--surface-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: var(--font-sans);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .chip.selected {
+      background: var(--cyan-bg);
+      color: var(--cyan);
+      border-color: var(--cyan);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+    .sld-wrap {
+      background: #060B14;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      overflow-x: auto;
+      padding: 6px;
+    }
+    .sld-svg {
+      width: 100%;
+      min-width: 680px;
+      height: auto;
+      display: block;
+    }
+    .legend-bar {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding: 10px 12px 4px;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+
+    .nameplate {
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin: 10px 0;
+      font-size: 0.78rem;
+    }
+
+    .section-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+    .section-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .section-card.faulted { border-color: var(--red); background: rgba(248, 113, 113, 0.08); }
+    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .inputs-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    @media (max-width: 600px) {
+      .telemetry-grid { grid-template-columns: 1fr; }
+      .inputs-4 { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .field-group { display: flex; flex-direction: column; gap: 4px; }
+    .field-group label { font-size: 0.76rem; color: var(--muted); font-weight: 600; }
+    input[type="number"], input[type="text"], select, textarea {
+      width: 100%;
+      background: #080E18;
+      color: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 11px;
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+    }
+    textarea, select { font-family: var(--font-sans); }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--cyan); }
+
+    .alert-box {
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .alert-red { background: var(--red-bg); border: 1px solid rgba(248, 113, 113, 0.45); }
+    .alert-amber { background: var(--amber-bg); border: 1px solid rgba(251, 191, 36, 0.4); }
+    .alert-green { background: var(--green-bg); border: 1px solid rgba(52, 211, 153, 0.4); }
+
+    .zone-table { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+    .zone-row {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .zone-row.match { border-color: var(--red); background: var(--red-bg); }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0284C7;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      z-index: 99;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      max-width: 92vw;
+      text-align: center;
+    }
+    .toast.show { opacity: 1; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 16, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      max-width: 560px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .method-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+    .method-item summary {
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: #fff;
+      list-style: none;
+    }
+    .method-item[open] summary { color: var(--cyan); margin-bottom: 8px; }
+    .steps-ol { padding-left: 18px; font-size: 0.84rem; color: #E2E8F0; display: flex; flex-direction: column; gap: 4px; margin: 6px 0; }
+
+    .split-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 8px;
+    }
+    .split-tile {
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>⚡ सरतोडी ३३/११ kV उपकेंद्र (CODE: 284619)</h1>
+        <p>सफाळा शाखा, सफाळा उपविभाग, पालघर विभाग (MSEDCL) • 2×5 MVA • 205 / 204 / 203 / 201</p>
+      </div>
+      <div class="chip-row">
+        <span class="pill pill-cyan mono" id="headerCouplerBadge">COUPLER: OPEN</span>
+        <button class="pill pill-slate" onclick="resetDemoData()" title="मूळ अधिकृत डेटा रीस्टोअर करा">↺ मूळ डेटा</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="sld" onclick="switchTab('sld')">१. सिंगल लाईन डायग्राम (SLD)</button>
+      <button class="tab-btn" data-tab="fault" onclick="switchTab('fault')">२. फॉल्ट शोध व रिस्टोअर</button>
+      <button class="tab-btn" data-tab="discussion" onclick="switchTab('discussion')">३. पद्धती व विचार विनिमय</button>
+    </nav>
+
+    <section id="tab-sld"></section>
+    <section id="tab-fault" style="display:none;"></section>
+    <section id="tab-discussion" style="display:none;"></section>
+  </main>
+
+  <!-- Edit Feeder Topology Modal -->
+  <div class="modal-backdrop" id="editModal">
+    <div class="modal-box">
+      <div class="row-between">
+        <h3 class="card-title" id="editModalTitle">फिडर SLD संपादन</h3>
+        <button class="pill pill-slate" onclick="closeEditModal()">✕ बंद</button>
+      </div>
+      <div class="field-group">
+        <label>फिडरचे नाव</label>
+        <input type="text" id="editName" style="font-family:var(--font-sans);" />
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="field-group">
+          <label>कंडक्टर प्रकार</label>
+          <select id="editConductor">
+            <option value="ACSR Rabbit">ACSR Rabbit (50 mm²)</option>
+            <option value="ACSR Weasel">ACSR Weasel (30 mm²)</option>
+            <option value="ACSR Dog">ACSR Dog (100 mm²)</option>
+            <option value="11kV UG Cable + ACSR Dog">11kV UG Cable + ACSR Dog</option>
+            <option value="11kV XLPE UG Cable">11kV XLPE UG Cable</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>एकूण लांबी (किमी)</label>
+          <input type="number" id="editLengthKm" step="0.1" min="0.5" max="50" />
+        </div>
+      </div>
+      <div id="editSectionsContainer" style="display:flex;flex-direction:column;gap:8px;"></div>
+      <div class="row-between" style="margin-top:6px;">
+        <button class="btn btn-outline" onclick="closeEditModal()">रद्द करा</button>
+        <button class="btn btn-primary" onclick="saveFeederEdit()">बदल जतन करा</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Discussion Modal -->
+  <div class="modal-backdrop" id="discModal">
+    <div class="modal-box">
+      <div class="row-between">
+        <h3 class="card-title">नवीन विचार विनिमय मुद्दा जोडा</h3>
+        <button class="pill pill-slate" onclick="closeDiscModal()">✕ बंद</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="field-group">
+          <label>फिडर निवडा</label>
+          <select id="discFeeder">
+            <option value="ALL">सर्व फिडर</option>
+            <option value="205">205 सफाळा</option>
+            <option value="204">204 DFCCIL</option>
+            <option value="203">203 नवघर</option>
+            <option value="201">201 पारगाव</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>विषय प्रकार</label>
+          <select id="discCategory">
+            <option value="फॉल्ट शोध पद्धत">फॉल्ट शोध पद्धत</option>
+            <option value="संवेदनशील ठिकाण">संवेदनशील ठिकाण</option>
+            <option value="SLD सुधारणा">SLD सुधारणा</option>
+            <option value="FPI नियोजन">FPI नियोजन</option>
+            <option value="सुरक्षा नियम">सुरक्षा नियम</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-group">
+        <label>मुद्द्याचे शीर्षक</label>
+        <input type="text" id="discTitle" placeholder="उदा. 203 नवघरवरील AB स्विच क्रमांक..." style="font-family:var(--font-sans);" />
+      </div>
+      <div class="field-group">
+        <label>सविस्तर सूचना / निरीक्षण</label>
+        <textarea id="discBody" rows="3" placeholder="प्रत्यक्ष फील्डवरील अनुभव किंवा सुधारणा लिहा..."></textarea>
+      </div>
+      <div class="field-group">
+        <label>पदनाम / नाव</label>
+        <input type="text" id="discAuthor" value="उपकेंद्र अभियंता" style="font-family:var(--font-sans);" />
+      </div>
+      <div class="row-between">
+        <button class="btn btn-outline" onclick="closeDiscModal()">रद्द करा</button>
+        <button class="btn btn-primary" onclick="submitDiscussion()">जतन करा</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'sartodi_284619_state_v1';
+
+    const BAY_SPECS = {
+      '205': {
+        busSection: 1,
+        shortName: 'सफाळा',
+        ptrLabel: 'Bus-1 (T/F-1 • 5 MVA)',
+        meterSerial: 'M32450003003',
+        ctRatio: '200/5',
+        mf: 40,
+        hasUgCable: false,
+        bypassInfo: 'Bypass 205↔206 (Spare) व 204↔205 उपलब्ध'
+      },
+      '204': {
+        busSection: 1,
+        shortName: 'DFCCIL',
+        ptrLabel: 'Bus-1 (T/F-1 • 5 MVA)',
+        meterSerial: 'M32450003452',
+        ctRatio: '200/5',
+        mf: 40,
+        hasUgCable: true,
+        bypassInfo: 'Cable Iso + 11 kV UG Cable + Metering Cubicle • Bypass 204↔205'
+      },
+      '203': {
+        busSection: 2,
+        shortName: 'नवघर',
+        ptrLabel: 'Bus-2 (T/F-2 • 5 MVA)',
+        meterSerial: 'M32450003001',
+        ctRatio: '200/5',
+        mf: 40,
+        hasUgCable: false,
+        bypassInfo: 'Bypass 202↔203 (Spare) उपलब्ध'
+      },
+      '201': {
+        busSection: 2,
+        shortName: 'पारगाव',
+        ptrLabel: 'Bus-2 (T/F-2 • 5 MVA)',
+        meterSerial: 'M32450003002',
+        ctRatio: '200/5',
+        mf: 40,
+        hasUgCable: false,
+        bypassInfo: 'Bypass 201↔202 (Spare) उपलब्ध'
+      }
+    };
+
+    const FAULT_PATTERNS = {
+      SLG: {
+        code: 'L-G (1-Ph Earth)',
+        title: 'एक फेज अर्थ फॉल्ट (L-G)',
+        relayFlag: 'E/F',
+        how: 'एका फेजमधील करंट अचानक वाढला व न्यूट्रल/अर्थ करंट (In) मोठा आला आहे.',
+        causes: 'पिन इन्सुलेटर पंक्चर, झाडाची फांदी स्पर्श, पक्षी स्पर्श, LA फेल्युअर किंवा एक वायर अर्थ होणे.'
+      },
+      LL: {
+        code: 'L-L (2-Ph Short)',
+        title: 'दोन फेज शॉर्ट सर्किट (L-L)',
+        relayFlag: 'O/C',
+        how: 'दोन फेजमध्ये जवळपास सारखाच उच्च करंट वाहिला आहे पण अर्थ करंट (In) शून्य/नगण्य आहे.',
+        causes: 'जोरदार वाऱ्याने दोन कंडक्टर एकत्र येणे, सैल जंपर स्पर्श किंवा दोन फेजमधील स्लॅक स्पॅन शॉर्ट.'
+      },
+      LLG: {
+        code: 'L-L-G (2-Ph Earth)',
+        title: 'दोन फेज + अर्थ फॉल्ट (L-L-G)',
+        relayFlag: 'O/C + E/F',
+        how: 'दोन फेजसोबतच अर्थ करंट (In) सुद्धा खूप जास्त आला आहे — गंभीर फॉल्ट संकेत.',
+        causes: 'कंडक्टर तुटून क्रॉस-आर्म किंवा गार्डिंगवर पडणे, डिस्क इन्सुलेटर फ्लॅशओव्हर किंवा खांब झुकणे.'
+      },
+      LLL: {
+        code: 'L-L-L (3-Ph Short)',
+        title: 'तीन फेज शॉर्ट सर्किट (3-Ph)',
+        relayFlag: 'INST',
+        how: 'तिन्ही फेजमध्ये (Ir, Iy, Ib) अत्यंत तीव्र व समतोल शॉर्ट-सर्किट करंट वाहिला आहे.',
+        causes: 'DTC हाय-टेन्शन बुशिंग/वाइंडिंग शॉर्ट, तिन्ही जंपर एकत्र येणे किंवा UG केबल थेट शॉर्ट.'
+      },
+      HIGH_Z_EF: {
+        code: 'High-Z E/F',
+        title: 'उच्च रोध अर्थ फॉल्ट (High-Z E/F)',
+        relayFlag: 'E/F',
+        how: 'अर्थ करंट मर्यादित (80–320 A) असल्याने झाडाची ओली फांदी किंवा सुक्या जमिनीवर स्पर्श होण्याची शक्यता.',
+        causes: 'झाडाच्या फांद्यांचा स्पर्श, क्रॅक पिन इन्सुलेटर, खारे वारे/ओलावा किंवा कमकुवत अर्थिंग.'
+      }
+    };
+
+    const FAULT_METHODS = [
+      {
+        title: '१. फॉल्ट करंट इम्पीडन्स अंतर व एरिया तंत्र (जलद रिस्टोअर)',
+        speed: 'तात्काळ (< १ मिनिट)',
+        cost: '₹० (डिजिटल रिले)',
+        steps: [
+          'डिजिटल रिलेवरील Ir, Iy, Ib, In (Amps) व Bus Coupler (OPEN/CLOSED) स्थिती नोंदवा.',
+          'फॉल्ट करंटवरून फॉल्ट प्रकार (L-G, L-L, L-L-G, 3-Ph) व अंदाजे किमी / खांब क्रमांक तपासा.',
+          'अंदाजित फॉल्ट विभागाच्या आधीचा AB स्विच थेट उघडून मागील निरोगी भाग ५ मिनिटांत रिस्टोअर करा.'
+        ],
+        tip: 'याच अॅपमधील "फॉल्ट शोध → करंटवरून एरिया शोध" टॅबमध्ये सर्व ४ फिडरचा तयार कंट्रोल-रूम तक्ता उपलब्ध आहे.'
+      },
+      {
+        title: '२. अर्ध-विभाजन (Split-Half) व AB स्विच विलगीकरण',
+        speed: 'अतिजलद (२–३ पायऱ्या)',
+        cost: '₹० (उपलब्ध AB स्विच)',
+        steps: [
+          'रिले फ्लॅग (O/C, E/F, INST) नोंदवा आणि सुरक्षिततेची खात्री करा.',
+          'मध्यवर्ती AB स्विच OPEN करून उपकेंद्रातून ट्रायल चार्ज घ्या.',
+          'पुरवठा टिकल्यास मागील भाग निरोगी (चालू ठेवा) व फॉल्ट पुढे; पुन्हा ट्रिप झाल्यास फॉल्ट मागे.'
+        ],
+        tip: 'उच्च रोध (झाड स्पर्श) फॉल्ट असताना सर्वात विश्वसनीय पद्धत.'
+      },
+      {
+        title: '३. फॉल्ट पॅसेज इंडिकेटर (FPI) स्मार्ट पद्धत',
+        speed: 'त्वरित (५–१० मिनिटे)',
+        cost: 'मध्यम गुंतवणूक',
+        steps: [
+          '203 नवघर व 201 पारगाव सारख्या लांब फिडरच्या मुख्य T-पॉइंट्सवर ओव्हरहेड FPI बसवा.',
+          'शेवटचा लाल चमकणारा FPI आणि त्यानंतरचा न चमकणारा FPI यांच्या मधल्याच भागात फॉल्ट असतो.'
+        ],
+        tip: 'इम्पीडन्स अंतर + T-पॉइंट FPI हे संयोजन समान अंतरावरील दोन शाखांपैकी नेमकी शाखा ओळखते.'
+      },
+      {
+        title: '४. ५ kV मेगर (IR) चाचणी — 204 DFCCIL UG केबलसाठी अत्यावश्यक',
+        speed: 'अचूक निदान',
+        cost: '5 kV मेगर',
+        steps: [
+          'VCB व Cable Isolator उघडून 11 kV UG केबल पूर्णपणे डिस्चार्ज करा.',
+          'R-E, Y-E, B-E आणि फेज-टू-फेज इन्सुलेशन रेझिस्टन्स (MΩ) मोजा.'
+        ],
+        tip: '204 बे वर केबल फॉल्ट असल्यास वारंवार ट्रायल चार्ज टाळा — आधी मेगर चाचणी घ्या.'
+      },
+      {
+        title: '५. अनिवार्य सुरक्षा कार्यपद्धती (PTW / LOTO / बायपास नियम)',
+        speed: 'प्रत्येक वेळी अनिवार्य',
+        cost: 'जीवनरक्षक मानक',
+        steps: [
+          'VCB बंद करून रॅक-आउट करा व बायपास (205↔206, 204↔205, 202↔203, 201↔202) OFF असल्याची खात्री करा.',
+          'लेखी PTW घेऊन कामाच्या दोन्ही बाजूंनी अर्थिंग डिस्चार्ज रॉड लावा.'
+        ],
+        tip: '11 kV Bus Coupler किंवा Spare Bay बायपास वापरताना क्रॉस-बॅकफीड तपासणे अनिवार्य आहे.'
+      }
+    ];
+
+    function defaultState() {
+      return {
+        activeTab: 'sld',
+        faultSubMode: 'current',
+        busCouplerClosed: false,
+        selectedFeederCode: '205',
+        discFilter: 'ALL',
+        relayInputs: { ir: 820, iy: 42, ib: 38, inAmps: 780, rf: 2.0 },
+        splitSession: null,
+        feeders: [
+          {
+            code: '205',
+            name: '11 kV सफाळा फिडर (205)',
+            type: 'गावठाण',
+            conductor: 'ACSR Rabbit',
+            lengthKm: 7.4,
+            baseLoad: 78,
+            loadAmps: 78,
+            vcbClosed: true,
+            relayFlag: 'NORMAL',
+            faultSectionIndex: -1,
+            sections: [
+              { name: 'विभाग १: सरतोडी उपकेंद्र ते सफाळा फाटा', switchName: 'AB-205A', switchClosed: true, poles: 20, dtcCount: 3, spurName: 'मुख्य रस्ता टॅपिंग', fpi: true, hint: 'जंपर लूज किंवा झाडांच्या फांद्या तपासणे' },
+              { name: 'विभाग २: सफाळा बाजारपेठ व गावठाण', switchName: 'AB-205B', switchClosed: true, poles: 26, dtcCount: 4, spurName: 'स्टेशन परिसर स्पूर', fpi: true, hint: 'DTC DO फ्यूज व LT शॉर्ट तपासणी' },
+              { name: 'विभाग ३: सफाळा पूर्व वस्ती शेवट', switchName: 'AB-205C', switchClosed: true, poles: 18, dtcCount: 2, spurName: 'पाणीपुरवठा टॅपिंग', fpi: false, hint: 'पिन इन्सुलेटर क्रॅक किंवा गार्डिंग स्पर्श' }
+            ]
+          },
+          {
+            code: '204',
+            name: '11 kV DFCCIL Express (204)',
+            type: 'एक्सप्रेस / DFCCIL',
+            conductor: '11kV UG Cable + ACSR Dog',
+            lengthKm: 5.2,
+            baseLoad: 64,
+            loadAmps: 64,
+            vcbClosed: true,
+            relayFlag: 'NORMAL',
+            faultSectionIndex: -1,
+            sections: [
+              { name: 'विभाग १: उपकेंद्र UG केबल ते मीटरिंग क्यूबिकल', switchName: 'CABLE-ISO', switchClosed: true, poles: 8, dtcCount: 1, spurName: '11 kV Metering Cubicle', fpi: true, hint: 'UG केबल टर्मिनेशन / जॉइंट 5 kV मेगर तपासणी' },
+              { name: 'विभाग २: DFCCIL एक्सप्रेस मुख्य टप्पा', switchName: 'AB-204B', switchClosed: true, poles: 22, dtcCount: 1, spurName: 'रेल्वे क्रॉसिंग स्पॅन', fpi: true, hint: 'LA (Lightning Arrester) व डिस्क इन्सुलेटर तपासणी' },
+              { name: 'विभाग ३: DFCCIL टर्मिनल पॉवर पॉइंट', switchName: 'AB-204C', switchClosed: true, poles: 16, dtcCount: 1, spurName: 'DFCCIL TSS / Auxiliary', fpi: false, hint: 'ग्राहक HT ब्रेकर व CT/PT क्यूबिकल तपासणी' }
+            ]
+          },
+          {
+            code: '203',
+            name: '11 kV नवघर फिडर (203)',
+            type: 'शेती पंप (AG)',
+            conductor: 'ACSR Weasel',
+            lengthKm: 10.2,
+            baseLoad: 86,
+            loadAmps: 86,
+            vcbClosed: true,
+            relayFlag: 'NORMAL',
+            faultSectionIndex: -1,
+            sections: [
+              { name: 'विभाग १: उपकेंद्र ते नवघर प्रवेश मार्ग', switchName: 'AB-203A', switchClosed: true, poles: 22, dtcCount: 2, spurName: 'दक्षिण शिवार टॅपिंग', fpi: true, hint: 'रोड क्रॉसिंग गार्डिंग व LA तपासणी' },
+              { name: 'विभाग २: नवघर मुख्य गाव व वस्ती', switchName: 'AB-203B', switchClosed: true, poles: 28, dtcCount: 3, spurName: 'बागायत पंप स्पूर', fpi: false, hint: 'झाडांच्या फांद्या व पिन इन्सुलेटर पंक्चर प्रवण क्षेत्र' },
+              { name: 'विभाग ३: नवघर शेती पट्टा', switchName: 'AB-203C', switchClosed: true, poles: 26, dtcCount: 3, spurName: 'नाला पार टॅपिंग', fpi: false, hint: 'जंपर कट व कंडक्टर सॅग (Sag) तपासणी' },
+              { name: 'विभाग ४: नवघर टेल एंड विभाग', switchName: 'AB-203D', switchClosed: true, poles: 20, dtcCount: 2, spurName: 'शेवटची वस्ती स्पूर', fpi: false, hint: 'DTC HT बुशिंग फ्लॅशओव्हर व HG फ्यूज तपासणी' }
+            ]
+          },
+          {
+            code: '201',
+            name: '11 kV पारगाव फिडर (201)',
+            type: 'शेती पंप (AG)',
+            conductor: 'ACSR Weasel',
+            lengthKm: 9.4,
+            baseLoad: 72,
+            loadAmps: 72,
+            vcbClosed: true,
+            relayFlag: 'NORMAL',
+            faultSectionIndex: -1,
+            sections: [
+              { name: 'विभाग १: उपकेंद्र ते पारगाव फाटा', switchName: 'AB-201A', switchClosed: true, poles: 20, dtcCount: 2, spurName: 'पश्चिम मळा टॅपिंग', fpi: true, hint: 'रस्ता क्रॉसिंग व डिस्क इन्सुलेटर तपासणी' },
+              { name: 'विभाग २: पारगाव मध्यभाग', switchName: 'AB-201B', switchClosed: true, poles: 26, dtcCount: 3, spurName: 'पारगाव गावठाण स्पूर', fpi: false, hint: 'पक्षी स्पर्श व पिन इन्सुलेटर तपासणी' },
+              { name: 'विभाग ३: पारगाव खाडी/शिवार पट्टा', switchName: 'AB-201C', switchClosed: true, poles: 24, dtcCount: 2, spurName: 'शेती पंप गट टॅपिंग', fpi: false, hint: 'खारे वारे व इन्सुलेटर कार्बन ट्रॅकिंग तपासणी' },
+              { name: 'विभाग ४: पारगाव शेवट विभाग', switchName: 'AB-201D', switchClosed: true, poles: 18, dtcCount: 2, spurName: 'टेल एंड DTC स्पूर', fpi: false, hint: 'DTC बुशिंग व अर्थिंग तपासणी' }
+            ]
+          }
+        ],
+        faultLogs: [],
+        discussions: [
+          {
+            id: 'd1',
+            feederCode: 'ALL',
+            category: 'फॉल्ट शोध पद्धत',
+            title: '11 kV G.O. Bus Coupler (OPEN/CLOSED) नुसार फॉल्ट करंट तक्ता',
+            body: 'सरतोडी उपकेंद्रात Bus Coupler OPEN असताना 205/204 ला T/F-1 (5 MVA) आणि 203/201 ला T/F-2 (5 MVA) स्वतंत्र पुरवठा देतात. Coupler CLOSED केल्यास दोन्ही PTR पॅरलल होऊन फॉल्ट करंट जवळपास १.६ पट वाढतो.',
+            author: 'कनिष्ठ अभियंता (JE)',
+            upvotes: 6,
+            resolved: false
+          },
+          {
+            id: 'd2',
+            feederCode: '204',
+            category: 'फॉल्ट शोध पद्धत',
+            title: '204 DFCCIL Express वरील 11 kV UG Cable व Metering Cubicle चाचणी',
+            body: 'बे 204 वर उपकेंद्राबाहेर 11 kV UG Cable आणि Metering Cubicle आहे. ट्रिप आल्यास प्रथम Cable Isolator उघडून 5 kV मेगरने केबल फॉल्ट की ओव्हरहेड फॉल्ट हे वेगळे करावे.',
+            author: 'उपकेंद्र ऑपरेटर',
+            upvotes: 5,
+            resolved: false
+          },
+          {
+            id: 'd3',
+            feederCode: '203',
+            category: 'FPI नियोजन',
+            title: '203 नवघर व 201 पारगाव फिडरवर मुख्य T-पॉइंट्सना FPI बसवणे',
+            body: 'मध्यवर्ती AB स्विच व मोठ्या स्पूरवर FPI बसवल्यास फॉल्ट करंट अंदाजासोबतच नेमकी शाखा त्वरित ओळखता येईल.',
+            author: 'मुख्य लाइनमन',
+            upvotes: 4,
+            resolved: false
+          }
+        ]
+      };
+    }
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.feeders) && parsed.feeders.length === 4) {
+            return Object.assign(defaultState(), parsed);
+          }
+        }
+      } catch (_) {}
+      return defaultState();
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+    }
+
+    function resetDemoData() {
+      state = defaultState();
+      saveState();
+      renderAll();
+      showToast('अधिकृत सरतोडी (284619) मूळ डेटा पूर्ववत केला.');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    function escapeHtml(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function getSelectedFeeder() {
+      return state.feeders.find(f => f.code === state.selectedFeederCode) || state.feeders[0];
+    }
+
+    function isSectionEnergized(feeder, idx) {
+      if (!feeder.vcbClosed) return false;
+      for (let i = 0; i <= idx; i++) {
+        if (!feeder.sections[i] || !feeder.sections[i].switchClosed) return false;
+      }
+      return true;
+    }
+
+    function hasActiveFault(feeder) {
+      return feeder.faultSectionIndex >= 0 || feeder.relayFlag !== 'NORMAL';
+    }
+
+    // --- Impedance-Based Fault Current Analyzer (Calibrated to Sartodi 284619) ---
+    const V_PHASE = 6350.85;
+    const CT_FACTOR = 40.0; // 200/5 CT
+
+    function sourceImpedance(busCouplerClosed) {
+      const div = busCouplerClosed ? 2.0 : 1.0;
+      return {
+        r1: 0.15 + 0.17 / div,
+        x1: 0.55 + 1.72 / div,
+        r0: 0.12 + 0.16 / div,
+        x0: 0.30 + 1.65 / div
+      };
+    }
+
+    function conductorSpec(label) {
+      const l = (label || '').toLowerCase();
+      if (l.includes('ug cable') && l.includes('dog')) return { name: '11kV UG Cable + ACSR Dog', r1: 0.24, x1: 0.27, r0: 0.48, x0: 1.10 };
+      if (l.includes('ug cable') || l.includes('xlpe')) return { name: '11kV XLPE UG Cable', r1: 0.16, x1: 0.11, r0: 0.55, x0: 0.35 };
+      if (l.includes('weasel')) return { name: 'ACSR Weasel (30 mm²)', r1: 0.91, x1: 0.37, r0: 1.06, x0: 1.52 };
+      if (l.includes('rabbit')) return { name: 'ACSR Rabbit (50 mm²)', r1: 0.54, x1: 0.35, r0: 0.69, x0: 1.48 };
+      if (l.includes('dog')) return { name: 'ACSR Dog (100 mm²)', r1: 0.27, x1: 0.33, r0: 0.42, x0: 1.42 };
+      return { name: label || 'ACSR Weasel', r1: 0.65, x1: 0.36, r0: 0.80, x0: 1.49 };
+    }
+
+    function expectedFaultAmps(spec, distKm, patternKey, rfOhms, busCouplerClosed) {
+      const d = Math.max(0, distKm);
+      const src = sourceImpedance(busCouplerClosed);
+      const r1 = src.r1 + d * spec.r1;
+      const x1 = src.x1 + d * spec.x1;
+      if (patternKey === 'LLL') return V_PHASE / Math.hypot(r1 + rfOhms, x1);
+      if (patternKey === 'LL') return (Math.sqrt(3) * V_PHASE) / Math.hypot(2 * r1 + rfOhms, 2 * x1);
+      if (patternKey === 'LLG') return (0.92 * V_PHASE) / Math.hypot(r1 + rfOhms * 0.8, x1);
+      const r0 = src.r0 + d * spec.r0;
+      const x0 = src.x0 + d * spec.x0;
+      const zSeq = Math.hypot(2 * r1 + r0 + 3 * rfOhms, 2 * x1 + x0);
+      return (3 * V_PHASE) / Math.max(zSeq, 0.5);
+    }
+
+    function detectPattern(ir, iy, ib, inAmps, normalLoad) {
+      const phases = [Math.max(0, ir), Math.max(0, iy), Math.max(0, ib)];
+      const peak = Math.max(...phases);
+      const neutral = Math.max(0, inAmps);
+      const thr = Math.max(normalLoad * 1.8, 160);
+      const highCount = phases.filter(v => v >= Math.max(thr, peak * 0.62)).length;
+      if (highCount >= 3 && neutral < peak * 0.25) return 'LLL';
+      if (highCount === 2 && neutral >= Math.max(120, peak * 0.22)) return 'LLG';
+      if (highCount === 2) return 'LL';
+      if (neutral >= 80 && peak <= 340) return 'HIGH_Z_EF';
+      return 'SLG';
+    }
+
+    function solveDistance(spec, amps, patternKey, rf, maxKm, couplerClosed) {
+      const busAmps = expectedFaultAmps(spec, 0, patternKey, rf, couplerClosed);
+      if (amps >= busAmps) return 0.1;
+      const tailAmps = expectedFaultAmps(spec, maxKm, patternKey, rf, couplerClosed);
+      if (amps <= tailAmps) return maxKm;
+      let lo = 0, hi = maxKm;
+      for (let i = 0; i < 28; i++) {
+        const mid = (lo + hi) / 2;
+        if (expectedFaultAmps(spec, mid, patternKey, rf, couplerClosed) > amps) lo = mid; else hi = mid;
+      }
+      return (lo + hi) / 2;
+    }
+
+    function analyzeFault(feeder, inputs, couplerClosed) {
+      const spec = conductorSpec(feeder.conductor);
+      const ir = Number(inputs.ir) || 0;
+      const iy = Number(inputs.iy) || 0;
+      const ib = Number(inputs.ib) || 0;
+      const inA = Number(inputs.inAmps) || 0;
+      const patternKey = detectPattern(ir, iy, ib, inA, feeder.baseLoad || 60);
+      const pattern = FAULT_PATTERNS[patternKey];
+      const peakPhase = Math.max(ir, iy, ib, 0);
+      const effCurrent = Math.max(50, (patternKey === 'SLG' || patternKey === 'HIGH_Z_EF') ? Math.max(peakPhase, inA) : peakPhase);
+      const rawRf = Number(inputs.rf) || 0;
+      const effRf = (patternKey === 'LLL' || patternKey === 'LL') ? Math.min(rawRf, 2.0) : (patternKey === 'HIGH_Z_EF' ? Math.max(rawRf, 6.0) : rawRf);
+
+      const totalKm = Math.max(0.5, Number(feeder.lengthKm) || 5.0);
+      const estKm = solveDistance(spec, effCurrent, patternKey, effRf, totalKm, couplerClosed);
+      const lowKm = solveDistance(spec, effCurrent, patternKey, Math.max(0, effRf - 1.5), totalKm, couplerClosed);
+      const highKm = solveDistance(spec, effCurrent, patternKey, effRf + 2.0, totalKm, couplerClosed);
+      const minKm = Math.max(0, Math.min(estKm, lowKm, highKm));
+      const maxKm = Math.min(totalKm, Math.max(estKm, lowKm, highKm));
+
+      const totalPoles = Math.max(1, feeder.sections.reduce((s, x) => s + (Number(x.poles) || 1), 0));
+      let cumKm = 0, cumPoles = 0;
+      const zones = feeder.sections.map((sec, idx) => {
+        const frac = Math.max(1, Number(sec.poles) || 1) / totalPoles;
+        const startKm = cumKm;
+        const endKm = Math.min(totalKm, cumKm + totalKm * frac);
+        const startPole = cumPoles + 1;
+        const endPole = cumPoles + Math.max(1, Number(sec.poles) || 1);
+        cumKm = endKm;
+        cumPoles = endPole;
+        return {
+          idx, sec, startKm, endKm, startPole, endPole,
+          max3Ph: Math.round(expectedFaultAmps(spec, startKm, 'LLL', 0, couplerClosed)),
+          min3Ph: Math.round(expectedFaultAmps(spec, endKm, 'LLL', 0, couplerClosed)),
+          maxEf: Math.round(expectedFaultAmps(spec, startKm, 'SLG', effRf, couplerClosed)),
+          minEf: Math.round(expectedFaultAmps(spec, endKm, 'SLG', effRf, couplerClosed))
+        };
+      });
+
+      const predictedZone = zones.find(z => estKm <= z.endKm + 0.001) || zones[zones.length - 1];
+      const predIdx = predictedZone ? predictedZone.idx : 0;
+      const predSec = predictedZone ? predictedZone.sec : feeder.sections[0];
+      const poleFrom = Math.max(1, Math.min(totalPoles, Math.round((minKm / totalKm) * totalPoles)));
+      const poleTo = Math.max(poleFrom, Math.min(totalPoles, Math.round((maxKm / totalKm) * totalPoles)));
+
+      const confidence = patternKey === 'HIGH_Z_EF' ? 62 : (effRf >= 5 ? 72 : (patternKey === 'LLL' || patternKey === 'LL' ? 92 : 85));
+      const upstream = feeder.sections.slice(0, predIdx);
+      const restorableDtc = upstream.reduce((s, x) => s + (Number(x.dtcCount) || 0), 0);
+      const totalDtc = Math.max(1, feeder.sections.reduce((s, x) => s + (Number(x.dtcCount) || 0), 0));
+      const restorablePct = predIdx === 0 ? 0 : Math.min(95, Math.max(1, Math.round((restorableDtc / totalDtc) * 100)));
+      const isoSwitch = predSec ? predSec.switchName : ('AB-' + feeder.code);
+      const nextSec = feeder.sections[predIdx + 1];
+
+      const steps = [];
+      if (feeder.code === '204' && predIdx === 0) {
+        steps.push('204 DFCCIL वर फॉल्ट उपकेंद्रातील 11 kV UG Cable / Metering Cubicle जवळ आहे — ट्रायल चार्ज घेऊ नका!');
+        steps.push('प्रथम Cable Isolator उघडून 5 kV मेगरने UG केबलची IR चाचणी घ्या.');
+      } else if (predIdx === 0) {
+        steps.push(`फॉल्ट उपकेंद्राजवळच (${predSec.name}, खांब ${poleFrom}–${poleTo}) आहे; ट्रायल चार्ज घेऊ नका.`);
+        if (nextSec) steps.push(`प्रथम ${nextSec.switchName} स्विच उघडा व विभाग १ मधील खांब ${poleFrom} ते ${poleTo} तपासा.`);
+      } else {
+        steps.push(`लाइनमनला थेट ${isoSwitch} स्विच उघडण्यास (OPEN) सांगा — संभाव्य फॉल्ट एरिया (${predSec.name}) त्वरित विलग होईल.`);
+        steps.push(`उपकेंद्रातील Bay ${feeder.code} VCB चालू करा: मागील ${predIdx} विभाग (${restorableDtc} DTC / ~${restorablePct}% भार) ५ मिनिटांत रिस्टोअर होईल!`);
+        if (nextSec) steps.push(`पुढील ${nextSec.switchName} स्विच उघडून फक्त ${predSec.name} (खांब ${poleFrom} ते ${poleTo}) मध्येच गस्त घाला.`);
+        else steps.push(`फक्त ${predSec.name} (खांब ${poleFrom} ते ${poleTo}) मध्ये लक्षित पेट्रोलिंग करा.`);
+      }
+      if (predSec && predSec.spurName) {
+        steps.push(`विशेष तपासणी: '${predSec.spurName}' टॅपिंगचे जंपर/DO फ्यूज वेगळे करून तपासा (${pattern.title}).`);
+      }
+      if (predSec && predSec.fpi) {
+        steps.push('या विभागात FPI बसवलेले आहे — लाल LED चमकल्याची खात्री करूनच पुढे जा.');
+      }
+
+      return {
+        spec, patternKey, pattern,
+        peakAmps: Math.round(effCurrent),
+        ctSecAmps: effCurrent / CT_FACTOR,
+        effRf, estKm, minKm, maxKm, poleFrom, poleTo,
+        predIdx, predSec, isoSwitch, confidence,
+        restorableDtc, restorablePct, steps, zones, couplerClosed
+      };
+    }
+
+    // --- Actions ---
+    function switchTab(tab) {
+      state.activeTab = tab;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      document.getElementById('tab-sld').style.display = tab === 'sld' ? 'block' : 'none';
+      document.getElementById('tab-fault').style.display = tab === 'fault' ? 'block' : 'none';
+      document.getElementById('tab-discussion').style.display = tab === 'discussion' ? 'block' : 'none';
+      saveState();
+      renderAll();
+    }
+
+    function toggleBusCoupler() {
+      state.busCouplerClosed = !state.busCouplerClosed;
+      saveState();
+      renderAll();
+      showToast(state.busCouplerClosed
+        ? '11 kV G.O. Bus Coupler CLOSED — T/F-1 व T/F-2 पॅरलल (2×5 MVA)'
+        : '11 kV G.O. Bus Coupler OPEN — Bus-1 व Bus-2 स्वतंत्र (1×5 MVA)');
+    }
+
+    function selectFeeder(code) {
+      state.selectedFeederCode = code;
+      saveState();
+      renderAll();
+    }
+
+    function toggleVcb(code) {
+      const f = state.feeders.find(x => x.code === code);
+      if (!f) return;
+      const nextClosed = !f.vcbClosed;
+      if (nextClosed && f.faultSectionIndex >= 0) {
+        let connected = true;
+        for (let i = 0; i <= f.faultSectionIndex; i++) {
+          if (!f.sections[i].switchClosed) connected = false;
+        }
+        if (connected) {
+          f.vcbClosed = false;
+          f.loadAmps = 0;
+          if (f.relayFlag === 'NORMAL') f.relayFlag = 'E/F';
+          saveState();
+          renderAll();
+          showToast(`संरक्षण रिले ट्रिप! विभाग ${f.faultSectionIndex + 1} अद्याप जोडलेला आहे — आधी AB स्विच उघडा.`);
+          return;
+        }
+      }
+      f.vcbClosed = nextClosed;
+      if (nextClosed && f.faultSectionIndex < 0) f.relayFlag = 'NORMAL';
+      const liveCount = nextClosed ? f.sections.filter((_, i) => isSectionEnergized(f, i)).length : 0;
+      f.loadAmps = nextClosed ? Math.round((f.baseLoad || 70) * (liveCount / Math.max(1, f.sections.length))) : 0;
+      saveState();
+      renderAll();
+      showToast(`${f.code} VCB ${nextClosed ? 'चालू (CLOSED)' : 'बंद (OPEN)'} केला.`);
+    }
+
+    function toggleAbSwitch(code, secIdx) {
+      const f = state.feeders.find(x => x.code === code);
+      if (!f || !f.sections[secIdx]) return;
+      f.sections[secIdx].switchClosed = !f.sections[secIdx].switchClosed;
+      if (f.vcbClosed) {
+        const liveCount = f.sections.filter((_, i) => isSectionEnergized(f, i)).length;
+        f.loadAmps = Math.round((f.baseLoad || 70) * (liveCount / Math.max(1, f.sections.length)));
+      }
+      saveState();
+      renderAll();
+      showToast(`${f.sections[secIdx].switchName} ${f.sections[secIdx].switchClosed ? 'CLOSED' : 'OPEN'} केला.`);
+    }
+
+    function injectOrClearFault(code, secIdx, flag) {
+      const f = state.feeders.find(x => x.code === code);
+      if (!f) return;
+      if (secIdx < 0) {
+        f.faultSectionIndex = -1;
+        f.relayFlag = 'NORMAL';
+        f.vcbClosed = true;
+        f.sections.forEach(s => s.switchClosed = true);
+        f.loadAmps = f.baseLoad || 70;
+        showToast(`${f.code} फॉल्ट निवारण होऊन पुरवठा पूर्ववत झाला.`);
+      } else {
+        f.faultSectionIndex = secIdx;
+        f.relayFlag = flag || 'E/F';
+        f.vcbClosed = false;
+        f.loadAmps = 0;
+        showToast(`${f.code} विभाग ${secIdx + 1} वर ${f.relayFlag} फॉल्ट ट्रिप नोंदवला!`);
+      }
+      saveState();
+      renderAll();
+    }
+
+    function applyAnalysisToSld() {
+      const f = getSelectedFeeder();
+      const a = analyzeFault(f, state.relayInputs, state.busCouplerClosed);
+      f.faultSectionIndex = a.predIdx;
+      f.relayFlag = a.pattern.relayFlag;
+      f.sections.forEach((s, idx) => s.switchClosed = idx < a.predIdx);
+      f.vcbClosed = a.predIdx > 0;
+      f.loadAmps = a.predIdx > 0 ? Math.max(10, Math.round((f.baseLoad || 70) * a.restorablePct / 100)) : 0;
+      saveState();
+      switchTab('sld');
+      showToast(a.predIdx > 0
+        ? `${a.isoSwitch} उघडून मागील ${a.restorablePct}% फिडर SLD वर रिस्टोअर केला!`
+        : `${f.code} विभाग १ वर ${a.pattern.code} फॉल्ट SLD वर दाखवला.`);
+    }
+
+    function saveCurrentAnalysisLog() {
+      const f = getSelectedFeeder();
+      const a = analyzeFault(f, state.relayInputs, state.busCouplerClosed);
+      state.faultLogs.unshift({
+        id: 'log_' + Date.now(),
+        feederCode: f.code,
+        feederName: f.name,
+        relay: a.pattern.relayFlag,
+        section: a.predSec.name,
+        cause: `${a.pattern.title} (${a.peakAmps} A • CT Sec ${a.ctSecAmps.toFixed(1)} A)`,
+        notes: `अंदाजे ${a.estKm.toFixed(1)} किमी (खांब ${a.poleFrom}–${a.poleTo}) • ${a.couplerClosed ? 'Coupler CLOSED' : 'Coupler OPEN'} • ${a.isoSwitch} उघडून ${a.restorablePct}% रिस्टोअर.`,
+        status: 'फॉल्ट सापडला',
+        time: new Date().toLocaleString('mr-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
+      });
+      saveState();
+      renderFaultTab();
+      showToast('फॉल्ट करंट विश्लेषण नोंद जतन झाली.');
+    }
+
+    function markLogRestored(id) {
+      const log = state.faultLogs.find(l => l.id === id);
+      if (log) { log.status = 'पुरवठा पूर्ववत'; saveState(); renderFaultTab(); showToast('पुरवठा पूर्ववत म्हणून नोंदवले.'); }
+    }
+
+    function deleteFaultLog(id) {
+      state.faultLogs = state.faultLogs.filter(l => l.id !== id);
+      saveState();
+      renderFaultTab();
+    }
+
+    // --- Split-Half Isolation Wizard ---
+    function startSplitHalf(simMode) {
+      const f = getSelectedFeeder();
+      const hiddenIdx = simMode
+        ? (f.faultSectionIndex >= 0 ? f.faultSectionIndex : Math.floor(Math.random() * f.sections.length))
+        : null;
+      state.splitSession = {
+        feederCode: f.code,
+        simMode,
+        hiddenIdx,
+        low: 0,
+        high: f.sections.length - 1,
+        localized: null,
+        steps: []
+      };
+      saveState();
+      renderFaultTab();
+    }
+
+    function recordSplitTrial(userHealthy) {
+      const s = state.splitSession;
+      if (!s || s.localized !== null) return;
+      const f = state.feeders.find(x => x.code === s.feederCode) || getSelectedFeeder();
+      const splitIdx = Math.floor((s.low + s.high) / 2);
+      const swIdx = Math.min(splitIdx + 1, f.sections.length - 1);
+      const swName = f.sections[swIdx].switchName;
+      const healthy = s.simMode ? (s.hiddenIdx > splitIdx) : userHealthy;
+      if (healthy) s.low = Math.min(splitIdx + 1, s.high);
+      else s.high = splitIdx;
+      s.steps.push({
+        num: s.steps.length + 1,
+        healthy,
+        text: healthy
+          ? `${swName} उघडल्यावर ट्रायल टिकला → विभाग १ ते ${splitIdx + 1} निरोगी! फॉल्ट पुढे आहे.`
+          : `${swName} उघडल्यावरही पुन्हा ट्रिप → फॉल्ट मागील भागात (विभाग ${s.low + 1} ते ${s.high + 1}) आहे.`
+      });
+      if (s.low === s.high) {
+        s.localized = s.low;
+        f.faultSectionIndex = s.localized;
+        f.sections.forEach((sec, idx) => sec.switchClosed = idx < s.localized);
+        f.vcbClosed = s.localized > 0;
+        f.relayFlag = 'E/F';
+      }
+      saveState();
+      renderAll();
+    }
+
+    function saveSplitLog() {
+      const s = state.splitSession;
+      if (!s || s.localized === null) return;
+      const f = state.feeders.find(x => x.code === s.feederCode) || getSelectedFeeder();
+      const sec = f.sections[s.localized];
+      state.faultLogs.unshift({
+        id: 'log_' + Date.now(),
+        feederCode: f.code,
+        feederName: f.name,
+        relay: f.relayFlag === 'NORMAL' ? 'E/F' : f.relayFlag,
+        section: sec.name,
+        cause: sec.hint || 'अर्ध-विभाजन स्विचिंगद्वारे विलग',
+        notes: `${s.steps.length} पायऱ्यांत ${sec.switchName} विभाग निश्चित झाला.`,
+        status: 'फॉल्ट सापडला',
+        time: new Date().toLocaleString('mr-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
+      });
+      state.splitSession = null;
+      saveState();
+      renderFaultTab();
+      showToast('अर्ध-विभाजन फॉल्ट नोंद जतन झाली.');
+    }
+
+    // --- Edit Feeder Modal ---
+    function openEditModal() {
+      const f = getSelectedFeeder();
+      document.getElementById('editModalTitle').textContent = `Bay ${f.code} SLD संपादन`;
+      document.getElementById('editName').value = f.name;
+      document.getElementById('editConductor').value = f.conductor;
+      document.getElementById('editLengthKm').value = f.lengthKm;
+      const box = document.getElementById('editSectionsContainer');
+      box.innerHTML = f.sections.map((sec, idx) => `
+        <div style="background:var(--surface-2);padding:10px;border-radius:12px;border:1px solid var(--border);">
+          <div style="font-size:0.78rem;color:var(--cyan);font-weight:700;margin-bottom:6px;">विभाग ${idx + 1}</div>
+          <div class="field-group" style="margin-bottom:6px;">
+            <label>एरिया / विभागाचे नाव</label>
+            <input type="text" data-sec-name="${idx}" value="${escapeHtml(sec.name)}" style="font-family:var(--font-sans);" />
+          </div>
+          <div style="display:grid;grid-template-columns:1.2fr 0.8fr 0.8fr;gap:6px;">
+            <div class="field-group"><label>AB स्विच</label><input type="text" data-sec-sw="${idx}" value="${escapeHtml(sec.switchName)}" /></div>
+            <div class="field-group"><label>खांब</label><input type="number" data-sec-poles="${idx}" value="${sec.poles}" min="1" max="200" /></div>
+            <div class="field-group"><label>DTC</label><input type="number" data-sec-dtc="${idx}" value="${sec.dtcCount}" min="0" max="40" /></div>
+          </div>
+        </div>
+      `).join('');
+      document.getElementById('editModal').classList.add('open');
+    }
+
+    function closeEditModal() { document.getElementById('editModal').classList.remove('open'); }
+
+    function saveFeederEdit() {
+      const f = getSelectedFeeder();
+      const name = document.getElementById('editName').value.trim();
+      const conductor = document.getElementById('editConductor').value;
+      const km = parseFloat(document.getElementById('editLengthKm').value);
+      if (name) f.name = name;
+      if (conductor) f.conductor = conductor;
+      if (!isNaN(km) && km >= 0.5 && km <= 50) f.lengthKm = km;
+      f.sections.forEach((sec, idx) => {
+        const n = document.querySelector(`[data-sec-name="${idx}"]`).value.trim();
+        const sw = document.querySelector(`[data-sec-sw="${idx}"]`).value.trim();
+        const p = parseInt(document.querySelector(`[data-sec-poles="${idx}"]`).value, 10);
+        const d = parseInt(document.querySelector(`[data-sec-dtc="${idx}"]`).value, 10);
+        if (n) sec.name = n;
+        if (sw) sec.switchName = sw;
+        if (!isNaN(p) && p > 0) sec.poles = p;
+        if (!isNaN(d) && d >= 0) sec.dtcCount = d;
+      });
+      saveState();
+      closeEditModal();
+      renderAll();
+      showToast(`Bay ${f.code} SLD तपशील अद्ययावत झाले.`);
+    }
+
+    // --- Discussion Modal ---
+    function openDiscModal() { document.getElementById('discModal').classList.add('open'); }
+    function closeDiscModal() { document.getElementById('discModal').classList.remove('open'); }
+    function submitDiscussion() {
+      const title = document.getElementById('discTitle').value.trim();
+      const body = document.getElementById('discBody').value.trim();
+      if (title.length < 2 || body.length < 2) { showToast('शीर्षक व तपशील किमान २ अक्षरांचा असावा.'); return; }
+      state.discussions.unshift({
+        id: 'd_' + Date.now(),
+        feederCode: document.getElementById('discFeeder').value,
+        category: document.getElementById('discCategory').value,
+        title,
+        body,
+        author: document.getElementById('discAuthor').value.trim() || 'उपकेंद्र अभियंता',
+        upvotes: 1,
+        resolved: false
+      });
+      document.getElementById('discTitle').value = '';
+      document.getElementById('discBody').value = '';
+      saveState();
+      closeDiscModal();
+      renderDiscussionTab();
+      showToast('नवीन विचार विनिमय मुद्दा जोडला गेला.');
+    }
+
+    // --- SVG SLD Renderer (Exact Sartodi 284619 Topology) ---
+    function buildSldSvg() {
+      const W = 760, H = 490;
+      const coupler = state.busCouplerClosed;
+      const feeders = state.feeders;
+      const selected = state.selectedFeederCode;
+
+      const bayX = [145, 295, 465, 615]; // 205 & 204 under Bus-1; 203 & 201 under Bus-2
+      let feederSvg = '';
+
+      feeders.forEach((f, idx) => {
+        const x = bayX[idx];
+        const isSel = f.code === selected;
+        const spec = BAY_SPECS[f.code];
+        const faulted = hasActiveFault(f);
+        const vcbColor = faulted ? '#F87171' : (f.vcbClosed ? '#34D399' : '#64748B');
+
+        feederSvg += `<g style="cursor:pointer;" onclick="selectFeeder('${f.code}')">`;
+        if (isSel) {
+          feederSvg += `<rect x="${x - 68}" y="194" width="136" height="284" rx="12" fill="rgba(56,189,248,0.10)" stroke="rgba(56,189,248,0.55)" stroke-width="1.5" />`;
+        }
+        // Bus tap + VCB
+        feederSvg += `
+          <circle cx="${x}" cy="186" r="4.5" fill="#38BDF8" />
+          <line x1="${x}" y1="186" x2="${x}" y2="208" stroke="#38BDF8" stroke-width="3" />
+          <rect x="${x - 10}" y="208" width="20" height="20" fill="${f.vcbClosed ? 'rgba(52,211,153,0.22)' : '#080E18'}" stroke="${vcbColor}" stroke-width="2.5" />
+          ${!f.vcbClosed ? `<line x1="${x - 6}" y1="212" x2="${x + 6}" y2="224" stroke="${vcbColor}" stroke-width="2"/><line x1="${x + 6}" y1="212" x2="${x - 6}" y2="224" stroke="${vcbColor}" stroke-width="2"/>` : ''}
+          <text x="${x}" y="242" text-anchor="middle" fill="${faulted ? '#F87171' : '#FFFFFF'}" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700">${f.code} (${f.vcbClosed ? f.loadAmps + 'A' : 'OFF'})</text>
+          <text x="${x}" y="255" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono,monospace" font-size="8.5">CT 200/5 • MF 40</text>
+        `;
+
+        let startY = 266;
+        if (spec && spec.hasUgCable) {
+          feederSvg += `
+            <rect x="${x - 42}" y="${startY}" width="84" height="17" rx="4" fill="rgba(251,191,36,0.18)" stroke="#FBBF24" stroke-width="1.2"/>
+            <text x="${x}" y="${startY + 11.5}" text-anchor="middle" fill="#FBBF24" font-family="JetBrains Mono,monospace" font-size="8.5" font-weight="700">11kV UG CABLE</text>
+          `;
+          startY += 24;
+        }
+
+        const endY = 452;
+        const segH = (endY - startY) / Math.max(1, f.sections.length);
+        f.sections.forEach((sec, sIdx) => {
+          const y1 = startY + sIdx * segH;
+          const y2 = y1 + segH;
+          const live = isSectionEnergized(f, sIdx);
+          const isFaultSec = f.faultSectionIndex === sIdx;
+          const col = isFaultSec ? '#F87171' : (live ? '#34D399' : '#64748B');
+          const midY = (y1 + 11 + y2) / 2;
+
+          feederSvg += `
+            <circle cx="${x}" cy="${y1}" r="3" fill="${col}"/>
+            <circle cx="${x}" cy="${y1 + 11}" r="3" fill="${col}"/>
+            ${sec.switchClosed
+              ? `<line x1="${x}" y1="${y1}" x2="${x}" y2="${y1 + 11}" stroke="${col}" stroke-width="3"/>`
+              : `<line x1="${x}" y1="${y1 + 11}" x2="${x + 10}" y2="${y1 + 1}" stroke="#FBBF24" stroke-width="2.5" stroke-linecap="round"/>`
+            }
+            <text x="${x + 12}" y="${y1 + 9}" fill="${sec.switchClosed ? '#94A3B8' : '#FBBF24'}" font-family="JetBrains Mono,monospace" font-size="8.5">${escapeHtml(sec.switchName)}</text>
+            <line x1="${x}" y1="${y1 + 11}" x2="${x}" y2="${y2}" stroke="${col}" stroke-width="${isFaultSec ? 4.8 : 3}" ${(!live && !isFaultSec) ? 'stroke-dasharray="6,5"' : ''}/>
+            <line x1="${x}" y1="${midY}" x2="${x - 16}" y2="${midY}" stroke="${col}" stroke-width="1.8"/>
+            <circle cx="${x - 20}" cy="${midY}" r="4.2" fill="none" stroke="${col}" stroke-width="1.6"/>
+            ${sec.fpi ? `<circle cx="${x + 10}" cy="${midY}" r="3.6" fill="${(isFaultSec || (f.faultSectionIndex > sIdx && faulted)) ? '#F87171' : '#38BDF8'}"/>` : ''}
+            ${isFaultSec ? `<text x="${x + 18}" y="${midY + 5}" fill="#F87171" font-size="14" font-weight="700">⚡</text>` : ''}
+          `;
+        });
+
+        feederSvg += `<text x="${x}" y="470" text-anchor="middle" fill="${isSel ? '#38BDF8' : '#CBD5E1'}" font-size="11.5" font-weight="${isSel ? '700' : '600'}">${spec ? spec.shortName : f.code}</text>`;
+        feederSvg += `</g>`;
+      });
+
+      return `
+      <svg class="sld-svg" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+            <path d="M 24 0 L 0 0 0 24" fill="none" stroke="rgba(56,189,248,0.06)" stroke-width="1"/>
+          </pattern>
+        </defs>
+        <rect width="${W}" height="${H}" fill="url(#grid)" />
+
+        <!-- 33 kV Incomers -->
+        <line x1="175" y1="16" x2="175" y2="52" stroke="#64748B" stroke-width="2.5" stroke-dasharray="6,5"/>
+        <text x="58" y="30" fill="#94A3B8" font-family="JetBrains Mono,monospace" font-size="10">33kV SPARE (OPEN)</text>
+
+        <line x1="560" y1="14" x2="560" y2="62" stroke="#FBBF24" stroke-width="4" stroke-linecap="round"/>
+        <text x="572" y="28" fill="#FBBF24" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="700">33 kV सफाळे मेन इनकमर</text>
+        <text x="572" y="42" fill="#CBD5E1" font-family="JetBrains Mono,monospace" font-size="9">CT 200/1 • MF 600 • M32450021966</text>
+
+        <!-- 33 kV Common Main Busbar -->
+        <line x1="110" y1="62" x2="650" y2="62" stroke="#FBBF24" stroke-width="5.5" stroke-linecap="round"/>
+        <text x="380" y="54" text-anchor="middle" fill="#FBBF24" font-family="JetBrains Mono,monospace" font-size="10" font-weight="700">33 kV MAIN BUSBAR (T/F-1 व T/F-2 कॉमन)</text>
+
+        <!-- Left PTR: 5 MVA T/F-1 -->
+        <line x1="220" y1="62" x2="220" y2="96" stroke="#FBBF24" stroke-width="3.2"/>
+        <rect x="213" y="74" width="14" height="10" fill="#34D399"/>
+        <circle cx="220" cy="112" r="16" fill="none" stroke="#FBBF24" stroke-width="3"/>
+        <circle cx="220" cy="128" r="16" fill="none" stroke="#34D399" stroke-width="3"/>
+        <line x1="220" y1="144" x2="220" y2="186" stroke="#34D399" stroke-width="3.5"/>
+        <rect x="213" y="158" width="14" height="10" fill="#34D399"/>
+        <text x="196" y="112" text-anchor="end" fill="#F8FAFC" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="700">5 MVA T/F-1</text>
+        <text x="196" y="126" text-anchor="end" fill="#94A3B8" font-family="JetBrains Mono,monospace" font-size="9">HV 300/1 • Relay 30%</text>
+        <text x="196" y="139" text-anchor="end" fill="#34D399" font-family="JetBrains Mono,monospace" font-size="9">LV-1 CT 400/5 (MF 80)</text>
+
+        <!-- Right PTR: 5 MVA T/F-2 -->
+        <line x1="540" y1="62" x2="540" y2="96" stroke="#FBBF24" stroke-width="3.2"/>
+        <rect x="533" y="74" width="14" height="10" fill="#34D399"/>
+        <circle cx="540" cy="112" r="16" fill="none" stroke="#FBBF24" stroke-width="3"/>
+        <circle cx="540" cy="128" r="16" fill="none" stroke="#34D399" stroke-width="3"/>
+        <line x1="540" y1="144" x2="540" y2="186" stroke="#34D399" stroke-width="3.5"/>
+        <rect x="533" y="158" width="14" height="10" fill="#34D399"/>
+        <text x="564" y="112" fill="#F8FAFC" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="700">5 MVA T/F-2</text>
+        <text x="564" y="126" fill="#94A3B8" font-family="JetBrains Mono,monospace" font-size="9">HV 200/1 • Relay 44%</text>
+        <text x="564" y="139" fill="#34D399" font-family="JetBrains Mono,monospace" font-size="9">LV-2 CT 300/5 (MF 60)</text>
+
+        <!-- Aux 63 kVA DTC + Cap Banks -->
+        <text x="26" y="168" fill="#94A3B8" font-family="JetBrains Mono,monospace" font-size="8.5">63kVA DTC</text>
+        <text x="26" y="179" fill="#64748B" font-family="JetBrains Mono,monospace" font-size="8">Cap-L: OFF</text>
+        <text x="734" y="179" text-anchor="end" fill="#64748B" font-family="JetBrains Mono,monospace" font-size="8">Cap-R: OFF</text>
+
+        <!-- Split 11 kV Bus Section-1 & Section-2 + Interactive Coupler -->
+        <line x1="56" y1="186" x2="352" y2="186" stroke="#38BDF8" stroke-width="6.5" stroke-linecap="round"/>
+        <line x1="408" y1="186" x2="704" y2="186" stroke="#38BDF8" stroke-width="6.5" stroke-linecap="round"/>
+        <text x="56" y="174" fill="#38BDF8" font-family="JetBrains Mono,monospace" font-size="9.5" font-weight="700">11 kV BUS SECTION-1 (LV-1)</text>
+        <text x="704" y="174" text-anchor="end" fill="#38BDF8" font-family="JetBrains Mono,monospace" font-size="9.5" font-weight="700">11 kV BUS SECTION-2 (LV-2)</text>
+
+        <!-- Clickable Bus Coupler Switch -->
+        <g style="cursor:pointer;" onclick="toggleBusCoupler()">
+          <rect x="336" y="156" width="88" height="38" rx="8" fill="rgba(15,26,43,0.01)"/>
+          <circle cx="352" cy="186" r="4" fill="#38BDF8"/>
+          <circle cx="408" cy="186" r="4" fill="#38BDF8"/>
+          ${coupler
+            ? `<line x1="352" y1="186" x2="408" y2="186" stroke="#38BDF8" stroke-width="5.5" stroke-linecap="round"/>`
+            : `<line x1="352" y1="186" x2="402" y2="170" stroke="#FBBF24" stroke-width="3.5" stroke-linecap="round"/>`
+          }
+          <text x="380" y="164" text-anchor="middle" fill="${coupler ? '#38BDF8' : '#FBBF24'}" font-family="JetBrains Mono,monospace" font-size="9" font-weight="700">COUPLER: ${coupler ? 'CLOSED' : 'OPEN'}</text>
+        </g>
+
+        <!-- Spare Bay Markers -->
+        <text x="66" y="218" fill="#64748B" font-family="JetBrains Mono,monospace" font-size="8.5">206 SPARE</text>
+        <text x="540" y="218" text-anchor="middle" fill="#64748B" font-family="JetBrains Mono,monospace" font-size="8.5">202 SPARE</text>
+
+        ${feederSvg}
+      </svg>`;
+    }
+
+    function renderSldTab() {
+      const feeders = state.feeders;
+      const sel = getSelectedFeeder();
+      const spec = BAY_SPECS[sel.code];
+      const totalLoad = feeders.reduce((s, f) => s + (f.vcbClosed ? f.loadAmps : 0), 0);
+      const activeCount = feeders.filter(f => f.vcbClosed).length;
+      const faultCount = feeders.filter(f => hasActiveFault(f)).length;
+      const totalPoles = sel.sections.reduce((s, x) => s + Number(x.poles), 0);
+      const totalDtc = sel.sections.reduce((s, x) => s + Number(x.dtcCount), 0);
+
+      document.getElementById('tab-sld').innerHTML = `
+        <div class="card">
+          <div class="telemetry-grid">
+            <div class="stat-box">
+              <div class="stat-label">पॉवर ट्रान्सफॉर्मर</div>
+              <div class="stat-value mono" style="color:var(--amber);">2×5 MVA</div>
+              <div class="stat-sub">T/F-1 • T/F-2 (ONAN)</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">एकूण भार</div>
+              <div class="stat-value mono" style="color:var(--green);">${totalLoad} A</div>
+              <div class="stat-sub">${activeCount}/${feeders.length} फिडर चालू</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">फॉल्ट स्थिती</div>
+              <div class="stat-value mono" style="color:${faultCount ? 'var(--red)' : 'var(--green)'};">${faultCount ? faultCount + ' ट्रिप' : 'सामान्य'}</div>
+              <div class="stat-sub">${faultCount ? 'तपास आवश्यक' : 'सर्व सुरक्षित'}</div>
+            </div>
+          </div>
+          <div class="coupler-bar">
+            <div>
+              <div style="font-size:0.86rem;font-weight:700;">11 kV G.O. Bus Coupler (Bus-1 ↔ Bus-2)</div>
+              <div class="card-sub">${state.busCouplerClosed ? 'पॅरलल 2×5 MVA • फॉल्ट करंट ~१.६× अधिक' : 'स्वतंत्र बस (T/F-1: 205/204 • T/F-2: 203/201)'}</div>
+            </div>
+            <button class="pill mono ${state.busCouplerClosed ? 'pill-cyan' : 'pill-amber'}" onclick="toggleBusCoupler()">
+              ${state.busCouplerClosed ? 'CLOSED (पॅरलल)' : 'OPEN (स्वतंत्र)'}
+            </button>
+          </div>
+        </div>
+
+        <div class="card" style="padding:12px;">
+          <div class="card-header">
+            <div>
+              <div class="card-title">सरतोडी ३३/११ kV सिंगल लाईन डायग्राम (SLD)</div>
+              <div class="card-sub">तपशील पाहण्यासाठी आकृतीतील कोणत्याही फिडरवर किंवा Bus Coupler वर क्लिक करा</div>
+            </div>
+          </div>
+          <div class="sld-wrap">${buildSldSvg()}</div>
+          <div class="legend-bar">
+            <span class="legend-item"><span class="dot" style="background:var(--amber);"></span>33 kV इनकमिंग / UG Cable</span>
+            <span class="legend-item"><span class="dot" style="background:var(--green);"></span>11 kV चालू (Live)</span>
+            <span class="legend-item"><span class="dot" style="background:var(--slate);"></span>विलग / बंद (Open)</span>
+            <span class="legend-item"><span class="dot" style="background:var(--red);"></span>फॉल्ट / ट्रिप</span>
+          </div>
+        </div>
+
+        <div class="chip-row">
+          ${feeders.map(f => {
+            const sp = BAY_SPECS[f.code];
+            const dotCol = hasActiveFault(f) ? 'var(--red)' : (f.vcbClosed ? 'var(--green)' : 'var(--slate)');
+            return `<button class="chip ${f.code === sel.code ? 'selected' : ''}" onclick="selectFeeder('${f.code}')">
+              <span class="dot" style="background:${dotCol};"></span>${f.code} • ${sp ? sp.shortName : f.type}
+            </button>`;
+          }).join('')}
+        </div>
+
+        <div class="card">
+          <div class="row-between">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span class="pill mono ${hasActiveFault(sel) ? 'pill-red' : (sel.vcbClosed ? 'pill-green' : 'pill-slate')}">${sel.code}</span>
+                <span class="card-title">${escapeHtml(sel.name)}</span>
+              </div>
+              <div class="card-sub" style="margin-top:4px;">${escapeHtml(sel.conductor)} • ${sel.lengthKm} किमी • ${totalPoles} खांब • ${totalDtc} DTC</div>
+            </div>
+            <button class="btn btn-tonal" onclick="openEditModal()">✎ संपादन</button>
+          </div>
+
+          ${spec ? `
+            <div class="nameplate">
+              <div class="mono" style="color:var(--cyan);font-weight:700;">${spec.ptrLabel} • CT ${spec.ctRatio} • MF: ${spec.mf} • Meter: ${spec.meterSerial}</div>
+              <div style="color:var(--muted);margin-top:2px;">${spec.bypassInfo}</div>
+            </div>
+          ` : ''}
+
+          <div class="row-between" style="background:var(--surface-2);padding:12px;border-radius:12px;margin-top:8px;">
+            <div>
+              <div style="font-weight:700;font-size:0.9rem;">11 kV VCB ब्रेकर</div>
+              <div class="card-sub" style="color:${hasActiveFault(sel) ? 'var(--red)' : (sel.vcbClosed ? 'var(--green)' : 'var(--muted)')};">
+                ${sel.vcbClosed ? `चालू (CLOSED) • ${sel.loadAmps} A` : `बंद (OPEN) • रिले: ${sel.relayFlag}`}
+              </div>
+            </div>
+            <button class="btn ${sel.vcbClosed ? 'btn-green' : 'btn-outline'}" onclick="toggleVcb('${sel.code}')">
+              ${sel.vcbClosed ? '● VCB चालू (बंद करा)' : '○ VCB बंद (चालू करा)'}
+            </button>
+          </div>
+
+          ${hasActiveFault(sel) ? `
+            <div class="alert-box alert-red" style="margin-top:10px;">
+              <div class="row-between">
+                <strong style="color:var(--red);">⚠ सक्रिय रिले ट्रिप (${sel.relayFlag}) — विभाग ${sel.faultSectionIndex + 1}</strong>
+                <button class="pill pill-green" onclick="injectOrClearFault('${sel.code}', -1, 'NORMAL')">✓ फॉल्ट रिसेट</button>
+              </div>
+            </div>
+          ` : ''}
+
+          <div class="row-between" style="margin-top:12px;">
+            <button class="btn btn-primary" style="flex:1;" onclick="switchTab('fault')">⚡ फॉल्ट करंट एरिया शोधक उघडा</button>
+          </div>
+
+          <div class="section-list">
+            ${sel.sections.map((sec, idx) => {
+              const live = isSectionEnergized(sel, idx);
+              const isFaultSec = sel.faultSectionIndex === idx;
+              return `
+                <div class="section-card ${isFaultSec ? 'faulted' : ''}">
+                  <div class="row-between">
+                    <div>
+                      <span class="pill mono ${isFaultSec ? 'pill-red' : (live ? 'pill-green' : 'pill-slate')}" style="padding:3px 8px;margin-right:6px;">${escapeHtml(sec.switchName)}</span>
+                      <strong style="font-size:0.9rem;">${escapeHtml(sec.name)}</strong>
+                      <div class="card-sub" style="margin-top:3px;">${sec.poles} खांब • ${sec.dtcCount} DTC • स्पूर: ${escapeHtml(sec.spurName || 'नाही')} ${sec.fpi ? '• 📡 FPI' : ''}</div>
+                    </div>
+                    <button class="pill mono ${sec.switchClosed ? 'pill-green' : 'pill-amber'}" onclick="toggleAbSwitch('${sel.code}', ${idx})">
+                      ${sec.switchClosed ? 'CLOSED' : 'OPEN'}
+                    </button>
+                  </div>
+                  <div class="row-between" style="border-top:1px solid rgba(148,163,184,0.14);padding-top:8px;">
+                    <span class="card-sub">${escapeHtml(sec.hint)}</span>
+                    <div class="chip-row">
+                      ${isFaultSec
+                        ? `<button class="pill pill-green" onclick="injectOrClearFault('${sel.code}', -1, 'NORMAL')">✓ दुरुस्त</button>`
+                        : `<button class="pill pill-red" onclick="injectOrClearFault('${sel.code}', ${idx}, 'E/F')">⚡ E/F</button>
+                           <button class="pill pill-amber" onclick="injectOrClearFault('${sel.code}', ${idx}, 'O/C')">⚡ O/C</button>`
+                      }
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function buildCurveSvg(feeder, analysis) {
+      const W = 620, H = 200;
+      const padL = 52, padR = 16, padT = 16, padB = 28;
+      const cw = W - padL - padR, ch = H - padT - padB;
+      const totalKm = Math.max(0.5, Number(feeder.lengthKm) || 5.0);
+      const busMax = Math.max(
+        expectedFaultAmps(analysis.spec, 0, analysis.patternKey, analysis.effRf, analysis.couplerClosed),
+        analysis.peakAmps * 1.1
+      );
+      const yMax = Math.max(500, busMax * 1.12);
+      const xKm = km => padL + Math.max(0, Math.min(1, km / totalKm)) * cw;
+      const yA = a => padT + Math.max(0, Math.min(1, 1 - a / yMax)) * ch;
+
+      let bands = '';
+      analysis.zones.forEach(z => {
+        const x1 = xKm(z.startKm), x2 = xKm(z.endKm);
+        const isFault = z.idx === analysis.predIdx;
+        const fill = isFault ? 'rgba(248,113,113,0.22)' : (z.idx < analysis.predIdx ? 'rgba(52,211,153,0.12)' : 'rgba(100,116,139,0.12)');
+        bands += `
+          <rect x="${x1}" y="${padT}" width="${Math.max(1, x2 - x1)}" height="${ch}" fill="${fill}" />
+          <line x1="${x1}" y1="${padT}" x2="${x1}" y2="${padT + ch}" stroke="#475569" stroke-dasharray="4,4" />
+          <text x="${(x1 + x2) / 2}" y="${H - 8}" text-anchor="middle" fill="${isFault ? '#F87171' : '#94A3B8'}" font-family="JetBrains Mono,monospace" font-size="9.5" font-weight="${isFault ? '700' : '500'}">${escapeHtml(z.sec.switchName)}</text>
+        `;
+      });
+
+      let grid = '';
+      for (let i = 0; i <= 3; i++) {
+        const a = Math.round(yMax * i / 3);
+        const y = yA(a);
+        grid += `
+          <line x1="${padL}" y1="${y}" x2="${padL + cw}" y2="${y}" stroke="rgba(148,163,184,0.15)" />
+          <text x="6" y="${y + 3}" fill="#94A3B8" font-family="JetBrains Mono,monospace" font-size="9">${a}A</text>
+        `;
+      }
+
+      let pts = [];
+      for (let s = 0; s <= 40; s++) {
+        const d = totalKm * s / 40;
+        const a = expectedFaultAmps(analysis.spec, d, analysis.patternKey, analysis.effRf, analysis.couplerClosed);
+        pts.push(`${xKm(d).toFixed(1)},${yA(a).toFixed(1)}`);
+      }
+      const fx = xKm(analysis.estKm), fy = yA(analysis.peakAmps);
+
+      return `
+        <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;background:#060B14;border-radius:14px;border:1px solid var(--border);display:block;">
+          ${bands}${grid}
+          <polyline fill="none" stroke="#38BDF8" stroke-width="3" points="${pts.join(' ')}" />
+          <line x1="${padL}" y1="${fy}" x2="${fx}" y2="${fy}" stroke="#F87171" stroke-dasharray="5,4" stroke-width="1.5"/>
+          <line x1="${fx}" y1="${fy}" x2="${fx}" y2="${padT + ch}" stroke="#F87171" stroke-dasharray="5,4" stroke-width="1.8"/>
+          <circle cx="${fx}" cy="${fy}" r="10" fill="rgba(248,113,113,0.28)"/>
+          <circle cx="${fx}" cy="${fy}" r="4.5" fill="#F87171"/>
+        </svg>
+      `;
+    }
+
+    function setRelayInput(key, val) {
+      state.relayInputs[key] = val;
+      saveState();
+      renderFaultTab();
+    }
+
+    function applyPreset(ir, iy, ib, inA, rf) {
+      state.relayInputs = { ir, iy, ib, inAmps: inA, rf };
+      saveState();
+      renderFaultTab();
+    }
+
+    function renderFaultTab() {
+      const f = getSelectedFeeder();
+      const inp = state.relayInputs;
+      const a = analyzeFault(f, inp, state.busCouplerClosed);
+
+      let bodyHtml = `
+        <div class="chip-row" style="margin-bottom:2px;">
+          <button class="chip ${state.faultSubMode === 'current' ? 'selected' : ''}" onclick="state.faultSubMode='current';saveState();renderFaultTab();">⚡ करंटवरून एरिया शोध (Impedance)</button>
+          <button class="chip ${state.faultSubMode === 'split' ? 'selected' : ''}" onclick="state.faultSubMode='split';saveState();renderFaultTab();">🔀 अर्ध-विभाजन (Split-Half)</button>
+        </div>
+      `;
+
+      if (state.faultSubMode === 'current') {
+        bodyHtml += `
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">फॉल्ट करंटवरून एरिया व जलद रिस्टोअर शोधक</div>
+                <div class="card-sub">रिलेवरील Ir, Iy, Ib, In (Amps) टाका — सरतोडी 5 MVA PTR इम्पीडन्सवरून एरिया व रिस्टोअर प्लॅन मिळवा</div>
+              </div>
+            </div>
+
+            <div class="chip-row" style="margin-bottom:10px;">
+              ${state.feeders.map(x => `<button class="chip ${x.code === f.code ? 'selected' : ''}" onclick="selectFeeder('${x.code}')">${x.code} ${BAY_SPECS[x.code].shortName} (${x.conductor.replace('ACSR ', '')})</button>`).join('')}
+            </div>
+
+            <div class="chip-row" style="margin-bottom:12px;">
+              <span class="card-sub">त्वरित नमुना:</span>
+              <button class="pill pill-slate" onclick="applyPreset(820,42,38,780,2.0)">मध्यम E/F (820A)</button>
+              <button class="pill pill-slate" onclick="applyPreset(2550,2510,2580,20,0.0)">जवळचा 3-Ph (2550A)</button>
+              <button class="pill pill-slate" onclick="applyPreset(620,610,45,15,0.5)">दूरचा L-L (620A)</button>
+              <button class="pill pill-slate" onclick="applyPreset(260,48,44,240,6.0)">झाड स्पर्श (240A)</button>
+            </div>
+
+            <div class="inputs-4">
+              <div class="field-group"><label>Ir (Amps)</label><input type="number" value="${inp.ir}" oninput="setRelayInput('ir', this.value)" /></div>
+              <div class="field-group"><label>Iy (Amps)</label><input type="number" value="${inp.iy}" oninput="setRelayInput('iy', this.value)" /></div>
+              <div class="field-group"><label>Ib (Amps)</label><input type="number" value="${inp.ib}" oninput="setRelayInput('ib', this.value)" /></div>
+              <div class="field-group"><label>In अर्थ (Amps)</label><input type="number" value="${inp.inAmps}" oninput="setRelayInput('inAmps', this.value)" /></div>
+            </div>
+
+            <div class="row-between" style="margin-top:12px;">
+              <div class="chip-row">
+                <span class="card-sub">फॉल्ट रोध (Rf):</span>
+                ${[[0,'0Ω थेट'],[2,'2Ω सामान्य'],[6,'6Ω झाड/ओलावा']].map(([r, lbl]) =>
+                  `<button class="chip ${Number(inp.rf) === r ? 'selected' : ''}" onclick="setRelayInput('rf', ${r})">${lbl}</button>`
+                ).join('')}
+              </div>
+              <div class="chip-row">
+                <span class="card-sub">Bus Coupler:</span>
+                <button class="chip ${!state.busCouplerClosed ? 'selected' : ''}" onclick="if(state.busCouplerClosed) toggleBusCoupler()">OPEN (1×5 MVA)</button>
+                <button class="chip ${state.busCouplerClosed ? 'selected' : ''}" onclick="if(!state.busCouplerClosed) toggleBusCoupler()">CLOSED (2×5 MVA)</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="border-color:rgba(248,113,113,0.55);display:flex;flex-direction:column;gap:12px;">
+            <div class="alert-box alert-red">
+              <div class="row-between">
+                <strong style="color:var(--red);">📍 संभाव्य फॉल्ट एरिया (${a.confidence}% अचूकता)</strong>
+                <span class="pill mono" style="background:#DC2626;color:#fff;">${a.peakAmps} A</span>
+              </div>
+              <div style="font-size:1.15rem;font-weight:700;color:#fff;">${escapeHtml(a.predSec.name)}</div>
+              <div class="mono" style="font-size:0.82rem;color:#F1F5F9;">
+                अंदाजे अंतर: ${a.estKm.toFixed(1)} किमी (${a.minKm.toFixed(1)}–${a.maxKm.toFixed(1)} किमी) • खांब क्र. ${a.poleFrom} ते ${a.poleTo} • स्विच: ${escapeHtml(a.isoSwitch)}
+              </div>
+              <div class="mono" style="font-size:0.76rem;color:#CBD5E1;">
+                CT 200/5 (MF 40) सेकंडरी: ${a.ctSecAmps.toFixed(1)} A • ${a.couplerClosed ? 'Coupler CLOSED (2×5 MVA पॅरलल)' : 'Coupler OPEN (1×5 MVA स्वतंत्र)'}
+              </div>
+            </div>
+
+            <div class="alert-box alert-amber">
+              <strong style="color:var(--amber);">⚠ कसा फॉल्ट झाला: ${a.pattern.title}</strong>
+              <div style="font-size:0.84rem;">${a.pattern.how}</div>
+              <div class="card-sub" style="color:#E2E8F0;">संभाव्य कारणे: ${a.pattern.causes}</div>
+            </div>
+
+            <div>
+              <div class="row-between" style="margin-bottom:6px;">
+                <span class="card-sub">फॉल्ट करंट vs अंतर वक्र (${a.spec.name})</span>
+                <span class="mono" style="font-size:0.78rem;color:var(--red);">${a.peakAmps}A @ ${a.estKm.toFixed(1)}km</span>
+              </div>
+              ${buildCurveSvg(f, a)}
+            </div>
+
+            <div class="alert-box alert-green">
+              <strong style="color:var(--green);">
+                ${a.restorablePct > 0
+                  ? `✓ त्वरित रिस्टोअर प्लॅन: ${escapeHtml(a.isoSwitch)} उघडा → ${a.restorablePct}% फिडर (${a.restorableDtc} DTC) त्वरित सुरू!`
+                  : '✓ त्वरित तपासणी प्लॅन: उपकेंद्राजवळील विभाग १ मध्ये थेट गस्त घाला'}
+              </strong>
+              <ol class="steps-ol">
+                ${a.steps.map(st => `<li>${escapeHtml(st)}</li>`).join('')}
+              </ol>
+            </div>
+
+            <div class="row-between">
+              <button class="btn btn-primary" style="flex:1;" onclick="applyAnalysisToSld()">⚡ SLD वर एरिया दाखवा</button>
+              <button class="btn btn-tonal" onclick="saveCurrentAnalysisLog()">💾 नोंद जतन करा</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Bay ${f.code} करंट-एरिया संदर्भ तक्ता (कंट्रोल रूम चार्ट)</div>
+            <div class="card-sub">सरतोडी उपकेंद्र (284619) • ${a.couplerClosed ? '2×5 MVA पॅरलल' : '1×5 MVA स्वतंत्र'} • CT 200/5 • ${escapeHtml(f.conductor)}</div>
+            <div class="zone-table">
+              ${a.zones.map(z => `
+                <div class="zone-row ${z.idx === a.predIdx ? 'match' : ''}">
+                  <div class="row-between">
+                    <strong style="font-size:0.86rem;color:${z.idx === a.predIdx ? 'var(--red)' : '#fff'};">${escapeHtml(z.sec.switchName)} • ${escapeHtml(z.sec.name)}</strong>
+                    <span class="mono" style="font-size:0.78rem;color:var(--cyan);">${z.startKm.toFixed(1)}–${z.endKm.toFixed(1)} km</span>
+                  </div>
+                  <div class="row-between mono" style="font-size:0.78rem;color:var(--muted);margin-top:4px;">
+                    <span>E/F (L-G): ${z.minEf}–${z.maxEf} A</span>
+                    <span>3-Ph (O/C): ${z.min3Ph}–${z.max3Ph} A</span>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } else {
+        const s = state.splitSession;
+        if (!s) {
+          bodyHtml += `
+            <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+              <div>
+                <div class="card-title">अर्ध-विभाजन (Split-Half) फॉल्ट शोधक</div>
+                <div class="card-sub">फिडर निवडा आणि २–३ स्विचिंग पायऱ्यांत नेमका फॉल्ट विभाग शोधा.</div>
+              </div>
+              <div class="chip-row">
+                ${state.feeders.map(x => `<button class="chip ${x.code === f.code ? 'selected' : ''}" onclick="selectFeeder('${x.code}')">${x.code} • ${BAY_SPECS[x.code].shortName}</button>`).join('')}
+              </div>
+              <div class="row-between">
+                <button class="btn btn-primary" style="flex:1;" onclick="startSplitHalf(false)">▶ प्रत्यक्ष फील्ड शोध सुरू</button>
+                <button class="btn btn-tonal" style="flex:1;" onclick="startSplitHalf(true)">🧪 सराव सिम्युलेटर</button>
+              </div>
+            </div>
+          `;
+        } else {
+          const sf = state.feeders.find(x => x.code === s.feederCode) || f;
+          const splitIdx = Math.floor((s.low + s.high) / 2);
+          const nextSw = sf.sections[Math.min(splitIdx + 1, sf.sections.length - 1)].switchName;
+          bodyHtml += `
+            <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+              <div class="row-between">
+                <div>
+                  <div class="card-title">${sf.code}: ${escapeHtml(sf.name)}</div>
+                  <div class="card-sub">${s.simMode ? 'सराव सिम्युलेटर मोड' : 'प्रत्यक्ष फील्ड निदान'}</div>
+                </div>
+                <button class="pill pill-slate" onclick="state.splitSession=null;saveState();renderFaultTab();">↺ पुन्हा सुरू</button>
+              </div>
+              <div class="split-grid">
+                ${sf.sections.map((sec, idx) => {
+                  const bg = s.localized === idx ? 'var(--red-bg)' : (idx >= s.low && idx <= s.high ? 'var(--amber-bg)' : 'var(--green-bg)');
+                  const col = s.localized === idx ? 'var(--red)' : (idx >= s.low && idx <= s.high ? 'var(--amber)' : 'var(--green)');
+                  const tag = s.localized === idx ? 'फॉल्ट!' : (idx >= s.low && idx <= s.high ? 'संशयित' : 'निरोगी');
+                  return `<div class="split-tile" style="background:${bg};border-color:${col};color:${col};">
+                    <div class="mono" style="font-weight:700;">${escapeHtml(sec.switchName)}</div>
+                    <div style="color:#fff;">वि.${idx + 1}</div>
+                    <div>${tag}</div>
+                  </div>`;
+                }).join('')}
+              </div>
+              ${s.localized === null ? `
+                <div class="alert-box alert-amber">
+                  <strong style="color:var(--amber);">पुढील कृती — पायरी ${s.steps.length + 1}</strong>
+                  <div style="font-size:0.86rem;">१) लाइनमनला <strong>${escapeHtml(nextSw)}</strong> स्विच OPEN करण्यास सांगा.<br/>२) सुरक्षिततेची खात्री करून ${sf.code} VCB वर ट्रायल चार्ज घ्या.</div>
+                </div>
+                ${s.simMode
+                  ? `<button class="btn btn-primary" onclick="recordSplitTrial(true)">⚡ ${escapeHtml(nextSw)} उघडून ट्रायल चार्ज सिम्युलेट करा</button>`
+                  : `<div class="row-between">
+                      <button class="btn btn-green" style="flex:1;" onclick="recordSplitTrial(true)">✓ ट्रायल टिकला (फॉल्ट पुढे)</button>
+                      <button class="btn btn-red" style="flex:1;" onclick="recordSplitTrial(false)">✕ पुन्हा ट्रिप (फॉल्ट मागे)</button>
+                    </div>`
+                }
+              ` : `
+                <div class="alert-box alert-red">
+                  <strong style="color:var(--red);">✓ फॉल्ट विभाग निश्चित झाला! (${s.steps.length} पायऱ्यांत)</strong>
+                  <div style="font-size:1.02rem;font-weight:700;color:#fff;">${escapeHtml(sf.sections[s.localized].name)}</div>
+                  <div class="card-sub" style="color:#E2E8F0;">तपासणी: ${escapeHtml(sf.sections[s.localized].hint)}</div>
+                </div>
+                <button class="btn btn-primary" onclick="saveSplitLog()">💾 फॉल्ट नोंद जतन करा</button>
+              `}
+              ${s.steps.length ? `<div style="border-top:1px solid var(--border);padding-top:8px;font-size:0.82rem;color:var(--muted);display:flex;flex-direction:column;gap:4px;">
+                ${s.steps.map(st => `<div>• पायरी ${st.num}: ${escapeHtml(st.text)}</div>`).join('')}
+              </div>` : ''}
+            </div>
+          `;
+        }
+      }
+
+      bodyHtml += `
+        <div class="card">
+          <div class="card-title" style="margin-bottom:8px;">फॉल्ट शोध व दुरुस्ती इतिहास (${state.faultLogs.length})</div>
+          ${state.faultLogs.length === 0
+            ? `<div class="card-sub">अद्याप कोणतीही फॉल्ट नोंद नाही. वरील फॉल्ट शोधकावरून पहिली नोंद जतन करा.</div>`
+            : `<div class="section-list">
+                ${state.faultLogs.map(log => `
+                  <div class="section-card">
+                    <div class="row-between">
+                      <div>
+                        <span class="pill mono ${log.status === 'पुरवठा पूर्ववत' ? 'pill-green' : 'pill-red'}" style="padding:3px 8px;">${log.feederCode} • ${log.relay}</span>
+                        <span style="font-size:0.8rem;margin-left:6px;color:${log.status === 'पुरवठा पूर्ववत' ? 'var(--green)' : 'var(--amber)'};">${log.status}</span>
+                      </div>
+                      <span class="card-sub">${escapeHtml(log.time)}</span>
+                    </div>
+                    <strong style="font-size:0.9rem;">${escapeHtml(log.feederName)} — ${escapeHtml(log.section)}</strong>
+                    <div class="card-sub">${escapeHtml(log.cause)}</div>
+                    <div class="card-sub">${escapeHtml(log.notes)}</div>
+                    <div class="row-between" style="justify-content:flex-end;">
+                      ${log.status !== 'पुरवठा पूर्ववत' ? `<button class="pill pill-green" onclick="markLogRestored('${log.id}')">✓ पुरवठा पूर्ववत</button>` : ''}
+                      <button class="pill pill-slate" onclick="deleteFaultLog('${log.id}')">🗑 हटवा</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>`
+          }
+        </div>
+      `;
+
+      document.getElementById('tab-fault').innerHTML = bodyHtml;
+    }
+
+    function upvoteDisc(id) {
+      const d = state.discussions.find(x => x.id === id);
+      if (d) { d.upvotes++; saveState(); renderDiscussionTab(); }
+    }
+    function toggleDiscResolved(id) {
+      const d = state.discussions.find(x => x.id === id);
+      if (d) { d.resolved = !d.resolved; saveState(); renderDiscussionTab(); }
+    }
+    function deleteDisc(id) {
+      state.discussions = state.discussions.filter(x => x.id !== id);
+      saveState();
+      renderDiscussionTab();
+    }
+
+    function renderDiscussionTab() {
+      const filtered = state.discFilter === 'ALL'
+        ? state.discussions
+        : state.discussions.filter(d => d.feederCode === state.discFilter || d.feederCode === 'ALL');
+
+      const filters = [
+        ['ALL', 'सर्व'],
+        ['205', '205 सफाळा'],
+        ['204', '204 DFCCIL'],
+        ['203', '203 नवघर'],
+        ['201', '201 पारगाव']
+      ];
+
+      document.getElementById('tab-discussion').innerHTML = `
+        <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+          <div>
+            <div class="card-title">फिडरवरील फॉल्ट कसा शोधावा? — प्रमुख ५ पद्धती</div>
+            <div class="card-sub">सरतोडी उपकेंद्रातील ४ फिडरसाठी सर्वात व्यावहारिक, वेगवान व सुरक्षित फॉल्ट शोध धोरणे:</div>
+          </div>
+          ${FAULT_METHODS.map((m, idx) => `
+            <details class="method-item" ${idx === 0 ? 'open' : ''}>
+              <summary>${escapeHtml(m.title)}</summary>
+              <div class="chip-row" style="margin-bottom:6px;">
+                <span class="pill pill-green" style="cursor:default;padding:3px 8px;">वेग: ${m.speed}</span>
+                <span class="pill pill-cyan" style="cursor:default;padding:3px 8px;">खर्च: ${m.cost}</span>
+              </div>
+              <ol class="steps-ol">${m.steps.map(s => `<li>${escapeHtml(s)}</li>`).join('')}</ol>
+              <div class="alert-box alert-amber" style="padding:8px 10px;font-size:0.8rem;">💡 ${escapeHtml(m.tip)}</div>
+            </details>
+          `).join('')}
+        </div>
+
+        <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="row-between">
+            <div>
+              <div class="card-title">तांत्रिक विचार विनिमय व निरीक्षण मंच</div>
+              <div class="card-sub">फिडरनिहाय सूचना, संवेदनशील ठिकाणे व SLD सुधारणा नोंदवा</div>
+            </div>
+            <button class="btn btn-primary" onclick="openDiscModal()">＋ नवीन मुद्दा</button>
+          </div>
+          <div class="chip-row">
+            ${filters.map(([code, lbl]) => `<button class="chip ${state.discFilter === code ? 'selected' : ''}" onclick="state.discFilter='${code}';renderDiscussionTab();">${lbl}</button>`).join('')}
+          </div>
+          <div class="section-list">
+            ${filtered.map(d => `
+              <div class="section-card" style="border-color:${d.resolved ? 'rgba(52,211,153,0.45)' : 'var(--border)'};">
+                <div class="row-between">
+                  <div class="chip-row">
+                    <span class="pill pill-cyan mono" style="padding:3px 8px;cursor:default;">${d.feederCode === 'ALL' ? 'सर्व फिडर' : 'Bay ' + d.feederCode}</span>
+                    <span class="pill pill-slate" style="padding:3px 8px;cursor:default;">${escapeHtml(d.category)}</span>
+                  </div>
+                  ${d.resolved ? `<span style="font-size:0.78rem;color:var(--green);font-weight:700;">✓ मान्य / पूर्ण</span>` : ''}
+                </div>
+                <strong style="font-size:0.92rem;">${escapeHtml(d.title)}</strong>
+                <div class="card-sub" style="color:#CBD5E1;">${escapeHtml(d.body)}</div>
+                <div class="row-between">
+                  <span style="font-size:0.8rem;color:var(--cyan);">— ${escapeHtml(d.author)}</span>
+                  <div class="chip-row">
+                    <button class="pill pill-slate mono" onclick="upvoteDisc('${d.id}')">👍 ${d.upvotes}</button>
+                    <button class="pill ${d.resolved ? 'pill-green' : 'pill-slate'}" onclick="toggleDiscResolved('${d.id}')">✓</button>
+                    <button class="pill pill-slate" onclick="deleteDisc('${d.id}')">🗑</button>
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAll() {
+      const badge = document.getElementById('headerCouplerBadge');
+      badge.textContent = state.busCouplerClosed ? 'COUPLER: CLOSED (2×5 MVA)' : 'COUPLER: OPEN (1×5 MVA)';
+      badge.className = 'pill mono ' + (state.busCouplerClosed ? 'pill-cyan' : 'pill-amber');
+      renderSldTab();
+      renderFaultTab();
+      renderDiscussionTab();
+    }
+
+    // Boot
+    switchTab(state.activeTab || 'sld');
+  </script>
+</body>
+</html>
